@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>БілімАI — AI Репетитор для ЕНТ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/x-icon" href="BilimAI-logo.png">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #0f1628;
+  --bg3: #141d35;
+  --surface: #1a2444;
+  --surface2: #1f2b50;
+  --border: rgba(99,179,237,0.15);
+  --accent: #4f9cf9;
+  --accent2: #7b5cf9;
+  --accent3: #f97b4f;
+  --gold: #f5c842;
+  --green: #3ecf8e;
+  --red: #f96060;
+  --text: #e8eeff;
+  --text2: #8da0c4;
+  --text3: #4d6080;
+  --r: 16px;
+  --r2: 24px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family: 'Onest', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+  opacity:.4;
+}
+
+/* GRID BG */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(79,156,249,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,156,249,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* HEADER */
+header {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(1200px, calc(100% - 24px));
+  z-index:100;
+  padding: 0 1rem;
+  height: 62px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background: rgba(10,14,26,0.9);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.logo span {
+  background: linear-gradient(135deg, var(--accent2), var(--accent3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.header-right {
+  display:flex;
+  align-items:center;
+  gap: 1rem;
+}
+
+/* LANGUAGE SWITCHER */
+.lang-switcher {
+  display:flex;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.lang-btn {
+  padding: 5px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Onest', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: all 0.2s;
+}
+
+.lang-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.lang-dropdown {
+  position: relative;
+  display: none;
+}
+
+.lang-current {
+  min-width: 72px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Onest', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 92px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(10,14,26,0.98);
+  border: 1px solid var(--border);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 120;
+}
+
+.lang-option {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Onest', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.lang-option.active {
+  background: rgba(79,156,249,0.15);
+  border-color: rgba(79,156,249,0.35);
+  color: var(--text);
+}
+
+.nav-links {
+  display:flex;
+  gap: 0.5rem;
+}
+
+.nav-link {
+  padding: 8px 16px;
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 0.9rem;
+  border-radius: 10px;
+  transition: all 0.2s;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-family: 'Onest', sans-serif;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* PAGES */
+.page { display:none; position:relative; z-index:1; }
+.page.active { display:block; }
+
+/* =================== HOME PAGE =================== */
+#page-home {
+  min-height: 100vh;
+  padding-top: 72px;
+  width: 100;
+}
+
+.hero {
+  min-height: calc(100vh - 72px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding: 4rem 2rem;
+  text-align:center;
+  position:relative;
+}
+
+.hero-glow {
+  position:absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(79,156,249,0.12) 0%, transparent 70%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events:none;
+}
+
+.hero-badge {
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+  background: rgba(79,156,249,0.1);
+  border: 1px solid rgba(79,156,249,0.3);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 2rem;
+  animation: fadeInUp 0.6s ease both;
+}
+
+.hero-badge::before {
+  content:'';
+  width:7px; height:7px;
+  border-radius:50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.5; transform:scale(1.3); }
+}
+
+.hero h1 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.5rem;
+  animation: fadeInUp 0.6s ease 0.1s both;
+}
+
+.hero h1 .line1 { display:block; color: var(--text); }
+.hero h1 .line2 {
+  display:block;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  font-size: 1.15rem;
+  color: var(--text2);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  animation: fadeInUp 0.6s ease 0.2s both;
+  font-weight: 400;
+}
+
+.hero-btns {
+  display:flex;
+  gap: 1rem;
+  flex-wrap:wrap;
+  justify-content:center;
+  animation: fadeInUp 0.6s ease 0.3s both;
+}
+
+.btn-primary {
+  padding: 14px 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  border: none;
+  border-radius: var(--r);
+  font-family: 'Onest', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  position:relative;
+  overflow:hidden;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+}
+
+.btn-primary::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background: rgba(255,255,255,0);
+  transition: background 0.3s;
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(79,156,249,0.35); }
+.btn-primary:hover::before { background: rgba(255,255,255,0.08); }
+
+.btn-secondary {
+  padding: 14px 32px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  font-family: 'Onest', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+}
+
+.btn-secondary:hover { background: var(--surface2); border-color: rgba(99,179,237,0.3); transform: translateY(-2px); }
+
+/* STATS BAR */
+.stats-bar {
+  display:flex;
+  gap: 2rem;
+  justify-content:center;
+  flex-wrap:wrap;
+  padding: 3rem 2rem;
+  animation: fadeInUp 0.6s ease 0.4s both;
+}
+
+.stat-item {
+  text-align:center;
+}
+
+.stat-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display:block;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--text2);
+  font-weight: 500;
+}
+
+/* FEATURES */
+.features-section {
+  padding: 4rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 700;
+  text-align:center;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.02em;
+}
+
+.section-sub {
+  text-align:center;
+  color: var(--text2);
+  margin-bottom: 3rem;
+  font-size: 1rem;
+}
+
+.features-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 2rem;
+  transition: all 0.3s;
+  position:relative;
+  overflow:hidden;
+}
+
+.feature-card::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+
+.feature-card:hover { transform: translateY(-4px); border-color: rgba(79,156,249,0.3); }
+.feature-card:hover::before { transform: scaleX(1); }
+
+.feature-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size: 1.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.feature-icon.blue { background: rgba(79,156,249,0.15); }
+.feature-icon.purple { background: rgba(123,92,249,0.15); }
+.feature-icon.orange { background: rgba(249,123,79,0.15); }
+.feature-icon.green { background: rgba(62,207,142,0.15); }
+.feature-icon.gold { background: rgba(245,200,66,0.15); }
+.feature-icon.red { background: rgba(249,96,96,0.15); }
+
+.feature-card h3 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.01em;
+}
+
+.feature-card p {
+  font-size: 0.9rem;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+/* SUBJECTS */
+.subjects-section {
+  padding: 4rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.subjects-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.subject-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 1.5rem;
+  text-align:center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.subject-card:hover {
+  border-color: var(--accent);
+  background: var(--surface2);
+  transform: translateY(-3px);
+}
+
+.subject-card.active {
+  border-color: var(--accent);
+  background: rgba(79,156,249,0.1);
+}
+
+.subject-emoji { font-size: 2.2rem; display:block; margin-bottom: 0.75rem; }
+
+.subject-name {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.25rem;
+}
+
+.subject-count {
+  font-size: 0.78rem;
+  color: var(--text3);
+}
+
+/* =================== CHAT PAGE =================== */
+#page-chat {
+  padding-top: 72px;
+  height: 100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.chat-layout {
+  display:flex;
+  flex:1;
+  overflow:hidden;
+  height: calc(100vh - 72px);
+}
+
+/* SIDEBAR */
+.chat-sidebar {
+  width: 280px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  padding: 1.5rem;
+  gap: 1rem;
+  overflow-y:auto;
+  flex-shrink:0;
+}
+
+.sidebar-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0 0.25rem;
+}
+
+.subject-list {
+  display:flex;
+  flex-direction:column;
+  gap: 4px;
+}
+
+.subject-item {
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor:pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.subject-item:hover { background: var(--surface); }
+.subject-item.active { background: rgba(79,156,249,0.12); border-color: rgba(79,156,249,0.25); }
+
+.subject-item-emoji { font-size: 1.1rem; }
+.subject-item-name {
+  font-size: 0.88rem;
+  font-weight: 500;
+  flex:1;
+}
+.subject-item-count {
+  font-size: 0.75rem;
+  color: var(--text3);
+  background: var(--bg3);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+/* CHAT MAIN */
+.chat-main {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+.chat-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background: var(--bg2);
+}
+
+.chat-subject-info {
+  display:flex;
+  align-items:center;
+  gap: 12px;
+}
+
+.chat-subject-emoji { font-size: 1.5rem; }
+.chat-subject-name {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.chat-subject-desc {
+  font-size: 0.78rem;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+.chat-actions {
+  display:flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 1.1rem;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover { background: var(--surface2); color: var(--text); }
+.icon-btn.active { background: rgba(79,156,249,0.15); border-color: var(--accent); color: var(--accent); }
+
+/* MESSAGES */
+.messages-container {
+  flex:1;
+  overflow-y:auto;
+  padding: 1.5rem;
+  display:flex;
+  flex-direction:column;
+  gap: 1rem;
+  scroll-behavior: smooth;
+}
+
+.messages-container::-webkit-scrollbar { width: 4px; }
+.messages-container::-webkit-scrollbar-track { background: transparent; }
+.messages-container::-webkit-scrollbar-thumb { background: var(--surface2); border-radius:4px; }
+
+.message {
+  display:flex;
+  gap: 12px;
+  max-width: 80%;
+  animation: msgIn 0.3s ease both;
+}
+
+@keyframes msgIn {
+  from { opacity:0; transform: translateY(10px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+.message.user { margin-left:auto; flex-direction:row-reverse; }
+
+.msg-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size: 1rem;
+  flex-shrink:0;
+  margin-top: 4px;
+}
+
+.msg-avatar.ai {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+
+.msg-avatar.user {
+  background: var(--surface2);
+}
+
+.msg-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  border-top-left-radius: 4px;
+  padding: 12px 16px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.message.user .msg-content {
+  background: linear-gradient(135deg, rgba(79,156,249,0.2), rgba(123,92,249,0.2));
+  border-color: rgba(79,156,249,0.3);
+  border-radius: 18px;
+  border-top-right-radius: 4px;
+}
+
+.msg-content strong { color: var(--accent); }
+.msg-content code {
+  background: var(--bg3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  color: var(--accent3);
+}
+
+.typing-indicator {
+  display:flex;
+  gap: 5px;
+  padding: 14px 16px;
+  align-items:center;
+}
+
+.typing-dot {
+  width: 7px; height: 7px;
+  border-radius:50%;
+  background: var(--text3);
+  animation: typingBounce 1.2s infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typingBounce {
+  0%,60%,100% { transform:translateY(0); background: var(--text3); }
+  30% { transform:translateY(-6px); background: var(--accent); }
+}
+
+/* CHAT INPUT */
+.chat-input-area {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+}
+
+.voice-status {
+  display:none;
+  align-items:center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(249,96,96,0.1);
+  border: 1px solid rgba(249,96,96,0.3);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  color: var(--red);
+  animation: voicePulse 1s infinite;
+}
+
+.voice-status.active { display:flex; }
+
+@keyframes voicePulse {
+  0%,100% { opacity:1; }
+  50% { opacity:0.7; }
+}
+
+.voice-wave {
+  display:flex;
+  gap: 3px;
+  align-items:center;
+}
+
+.voice-bar {
+  width: 3px;
+  border-radius:3px;
+  background: var(--red);
+  animation: waveBar 0.8s infinite;
+}
+
+.voice-bar:nth-child(1) { height:8px; animation-delay:0s; }
+.voice-bar:nth-child(2) { height:14px; animation-delay:0.1s; }
+.voice-bar:nth-child(3) { height:20px; animation-delay:0.2s; }
+.voice-bar:nth-child(4) { height:14px; animation-delay:0.3s; }
+.voice-bar:nth-child(5) { height:8px; animation-delay:0.4s; }
+
+@keyframes waveBar {
+  0%,100% { transform:scaleY(1); }
+  50% { transform:scaleY(1.8); }
+}
+
+.input-row {
+  display:flex;
+  gap: 10px;
+  align-items:flex-end;
+}
+
+.chat-textarea {
+  flex:1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  color: var(--text);
+  font-family: 'Onest', sans-serif;
+  font-size: 0.95rem;
+  resize:none;
+  outline:none;
+  transition: border-color 0.2s;
+  min-height: 48px;
+  max-height: 150px;
+  line-height: 1.5;
+}
+
+.chat-textarea:focus { border-color: var(--accent); }
+.chat-textarea::placeholder { color: var(--text3); }
+
+.send-btn {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 1.2rem;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition: all 0.2s;
+  flex-shrink:0;
+}
+
+.send-btn:hover { transform:scale(1.05); box-shadow: 0 4px 20px rgba(79,156,249,0.4); }
+
+.mic-btn {
+  width: 48px; height: 48px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text2);
+  font-size: 1.2rem;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition: all 0.2s;
+  flex-shrink:0;
+}
+
+.mic-btn:hover { background: var(--surface2); color: var(--text); }
+.mic-btn.recording { background: rgba(249,96,96,0.15); border-color: var(--red); color: var(--red); animation: micPulse 1s infinite; }
+
+@keyframes micPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(249,96,96,0.3); }
+  50% { box-shadow: 0 0 0 8px rgba(249,96,96,0); }
+}
+
+/* =================== TEST PAGE =================== */
+#page-test {
+  padding-top: 72px;
+  min-height: 100vh;
+  padding-bottom: 4rem;
+}
+
+.test-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.test-header {
+  text-align:center;
+  padding: 2rem 0;
+  margin-bottom: 2rem;
+}
+
+.test-header h2 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.test-setup {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.test-setup h3 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+
+.subject-selector {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.sel-subject {
+  padding: 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor:pointer;
+  text-align:center;
+  transition: all 0.2s;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text2);
+}
+
+.sel-subject.selected {
+  background: rgba(79,156,249,0.12);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.sel-subject:hover { border-color: rgba(79,156,249,0.4); }
+
+/* ACTIVE TEST */
+.test-active { display:none; }
+
+.test-progress-bar {
+  background: var(--surface);
+  height: 6px;
+  border-radius:3px;
+  margin-bottom: 2rem;
+  overflow:hidden;
+}
+
+.test-progress-fill {
+  height:100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius:3px;
+  transition: width 0.5s ease;
+}
+
+.test-meta {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom: 2rem;
+}
+
+.test-counter {
+  font-size: 0.85rem;
+  color: var(--text2);
+  font-weight: 500;
+}
+
+.test-timer {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(79,156,249,0.1);
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(79,156,249,0.2);
+}
+
+.test-timer.warning { color: var(--red); background: rgba(249,96,96,0.1); border-color: rgba(249,96,96,0.2); }
+
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  animation: fadeInUp 0.4s ease;
+}
+
+.question-subject-tag {
+  display:inline-flex;
+  align-items:center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgba(79,156,249,0.1);
+  color: var(--accent);
+  padding: 4px 12px;
+  border-radius:100px;
+  margin-bottom: 1rem;
+}
+
+.question-text {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.options-grid {
+  display:flex;
+  flex-direction:column;
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.option-btn {
+  padding: 14px 18px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: 'Onest', sans-serif;
+  font-size: 0.95rem;
+  text-align:left;
+  cursor:pointer;
+  transition: all 0.2s;
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  font-weight: 500;
+}
+
+.option-letter {
+  width: 28px; height: 28px;
+  border-radius:8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink:0;
+  font-family: 'Unbounded', sans-serif;
+  transition: all 0.2s;
+}
+
+.option-btn:hover { background: var(--surface); border-color: rgba(79,156,249,0.3); }
+.option-btn:hover .option-letter { background: rgba(79,156,249,0.15); border-color: var(--accent); color: var(--accent); }
+
+.option-btn.selected { background: rgba(79,156,249,0.12); border-color: var(--accent); }
+.option-btn.selected .option-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.option-btn.correct { background: rgba(62,207,142,0.12); border-color: var(--green); }
+.option-btn.correct .option-letter { background: var(--green); border-color: var(--green); color: #fff; }
+
+.option-btn.wrong { background: rgba(249,96,96,0.12); border-color: var(--red); }
+.option-btn.wrong .option-letter { background: var(--red); border-color: var(--red); color: #fff; }
+
+.explanation-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text2);
+  display:none;
+  animation: fadeInUp 0.3s ease;
+}
+
+.explanation-box.show { display:block; }
+.explanation-box strong { color: var(--text); }
+
+.test-btn-row {
+  display:flex;
+  gap: 10px;
+  justify-content:flex-end;
+}
+
+/* TEST RESULTS */
+.test-results {
+  display:none;
+  text-align:center;
+  padding: 2rem;
+}
+
+.result-circle {
+  width: 160px; height: 160px;
+  border-radius:50%;
+  margin: 0 auto 2rem;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background: conic-gradient(var(--accent) var(--pct, 0%), var(--surface) 0%);
+  position:relative;
+}
+
+.result-circle::before {
+  content:'';
+  position:absolute;
+  inset: 10px;
+  border-radius:50%;
+  background: var(--bg2);
+}
+
+.result-score {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  position:relative;
+  z-index:1;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.result-total {
+  font-size: 0.85rem;
+  color: var(--text2);
+  position:relative;
+  z-index:1;
+}
+
+.result-grade {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.result-message { color: var(--text2); margin-bottom: 2rem; font-size: 1rem; }
+
+.result-details {
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.result-detail-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.25rem;
+}
+
+.result-detail-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display:block;
+}
+
+.result-detail-label { font-size: 0.8rem; color: var(--text2); }
+
+/* =================== PROGRESS PAGE =================== */
+#page-progress {
+  padding-top: 72px;
+  min-height: 100vh;
+  padding-bottom: 4rem;
+}
+
+.progress-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.progress-header {
+  padding: 2rem 0;
+  margin-bottom: 2rem;
+}
+
+.progress-header h2 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.progress-header p { color: var(--text2); }
+
+.stats-cards {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 1.5rem;
+}
+
+.stat-card-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  display:block;
+  margin-bottom: 0.25rem;
+}
+
+.stat-card-label {
+  font-size: 0.85rem;
+  color: var(--text2);
+}
+
+.progress-grid {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.progress-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 1.5rem;
+}
+
+.progress-card h3 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+  color: var(--text2);
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+}
+
+.subject-progress-item {
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.subject-progress-emoji { font-size: 1.1rem; flex-shrink:0; }
+.subject-progress-info { flex:1; }
+.subject-progress-name { font-size: 0.88rem; font-weight:500; margin-bottom:4px; }
+.subject-progress-bar-bg {
+  height: 6px;
+  background: var(--bg3);
+  border-radius:3px;
+  overflow:hidden;
+}
+.subject-progress-bar-fill {
+  height:100%;
+  border-radius:3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 1s ease;
+}
+.subject-progress-pct { font-size: 0.8rem; color: var(--text2); font-weight:600; flex-shrink:0; }
+
+.history-item {
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-item:last-child { border-bottom:none; }
+.history-emoji { font-size: 1.1rem; }
+.history-info { flex:1; }
+.history-name { font-size: 0.88rem; font-weight:500; }
+.history-date { font-size: 0.78rem; color: var(--text3); margin-top:2px; }
+.history-score {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius:8px;
+}
+.history-score.good { background: rgba(62,207,142,0.15); color: var(--green); }
+.history-score.mid { background: rgba(245,200,66,0.15); color: var(--gold); }
+.history-score.low { background: rgba(249,96,96,0.15); color: var(--red); }
+
+/* ANIMATIONS */
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* SCROLLBAR GLOBAL */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius:3px; }
+
+/* =================== МОБИЛЬНАЯ АДАПТАЦИЯ (ИЗМЕНЕНИЯ) =================== */
+@media (max-width: 768px) {
+  /* 1. Перестановка блоков на главной — блок с репетиторами (предметами) поднимаем выше */
+  #page-home {
+    display: flex;
+    flex-direction: column;
+  }
+  #page-home .features-section {
+    order: 2; /* фичи опускаем ниже */
+  }
+  #page-home .subjects-section {
+    order: 1; /* репетиторы (предметы) сразу после hero */
+    margin-top: 0;
+    padding-top: 1rem;
+  }
+  
+  /* 2. Увеличиваем карточки предметов для удобного тапа на телефоне */
+  .subjects-grid {
+    gap: 0.8rem;
+  }
+  .subject-card {
+    padding: 1.2rem 0.8rem;
+    border-radius: 20px;
+  }
+  .subject-emoji {
+    font-size: 2rem;
+    margin-bottom: 0.6rem;
+  }
+  .subject-name {
+    font-size: 0.9rem;
+  }
+  .subject-count {
+    font-size: 0.75rem;
+  }
+  
+  /* 3. Скрываем боковую панель в чате на мобильных (оставляем только основной интерфейс) */
+  .chat-sidebar {
+    display: none;
+  }
+  .chat-layout {
+    flex-direction: column;
+  }
+  .chat-main {
+    width: 100%;
+  }
+  
+  /* 4. Уменьшаем отступы hero для экономии места */
+  .hero {
+    padding: 2rem 1.5rem;
+    min-height: auto;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 7vw, 3rem);
+  }
+  .hero p {
+    font-size: 1rem;
+  }
+  .stats-bar {
+    padding: 1.5rem 1rem;
+    gap: 1.2rem;
+  }
+  
+  /* 5. Адаптация кнопок */
+  .btn-primary, .btn-secondary {
+    padding: 12px 24px;
+    font-size: 0.9rem;
+  }
+  
+  /* 6. Плавающая кнопка для быстрого доступа к репетиторам */
+  .fab-tutors {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    border-radius: 60px;
+    padding: 12px 20px;
+    font-family: 'Onest', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    z-index: 1000;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: 0.2s;
+  }
+  .fab-tutors:active {
+    transform: scale(0.95);
+  }
+}
+
+/* Для экранов больше 768px кнопка FAB скрыта */
+@media (min-width: 769px) {
+  .fab-tutors {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  #page-home {
+    width: 100%;
+    max-width: 100%;
+    padding-top: 60px;
+    overflow-x: hidden;
+  }
+
+  header {
+    top: 0;
+    left: 0;
+    right: 0;
+    transform: none;
+    width: 100%;
+    padding: 0 0.75rem;
+    height: 60px;
+    gap: 0.75rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    background: rgba(10,14,26,0.96);
+  }
+
+  .logo {
+    font-size: 1.15rem;
+  }
+
+  .hero,
+  .features-section,
+  .subjects-section {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+    box-sizing: border-box;
+  }
+
+  .hero {
+    min-height: auto;
+    padding-top: 1.5rem;
+  }
+
+  .section-sub {
+    margin-bottom: 1.2rem;
+  }
+
+  .features-grid,
+  .subjects-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .feature-card,
+  .subject-card {
+    width: 100%;
+  }
+
+  .stats-bar {
+    width: 100%;
+    padding-left: 0.2rem;
+    padding-right: 0.2rem;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-links {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.9rem;
+    background: rgba(10,14,26,0.97);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    transform: translateY(-120%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 99;
+  }
+
+  .nav-link {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+  }
+
+  .header-right {
+    margin-left: auto;
+  }
+
+  .lang-switcher {
+    display: none;
+  }
+
+  .lang-dropdown {
+    display: block;
+  }
+
+  body.menu-open .nav-links {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body.menu-open {
+    overflow: hidden;
+  }
+
+  body.lang-open .lang-menu {
+    display: flex;
+  }
+}
+
+/* =================== КОНЕЦ МОБИЛЬНЫХ ИЗМЕНЕНИЙ =================== */
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#" onclick="showPage('home'); return false;">БілімA<span>I</span></a>
+  <button class="menu-toggle" type="button" aria-label="Toggle navigation" onclick="toggleMobileMenu()">☰</button>
+  <nav class="nav-links">
+    <a href="#" onclick="showPage('home'); return false;" class="nav-link active" id="nav-home"><span data-i18n="nav_home">Главная</span></a>
+    <a href="chat.html" class="nav-link" id="nav-chat"><span data-i18n="nav_chat">Репетитор</span></a>
+    <a href="test.html" class="nav-link" id="nav-test"><span data-i18n="nav_test">Тест ЕНТ</span></a>
+    <a href="progress.html" class="nav-link" id="nav-progress"><span data-i18n="nav_progress">Прогресс</span></a>
+  </nav>
+  <div class="header-right">
+    <div class="lang-switcher">
+      <button class="lang-btn" onclick="setLang('kz')">ҚАЗ</button>
+      <button class="lang-btn active" onclick="setLang('ru')">РУС</button>
+      <button class="lang-btn" onclick="setLang('en')">ENG</button>
+    </div>
+    <div class="lang-dropdown">
+      <button class="lang-current" type="button" onclick="toggleLangMenu()">РУС</button>
+      <div class="lang-menu">
+        <button class="lang-option" data-lang="kz" type="button" onclick="setLang('kz')">ҚАЗ</button>
+        <button class="lang-option active" data-lang="ru" type="button" onclick="setLang('ru')">РУС</button>
+        <button class="lang-option" data-lang="en" type="button" onclick="setLang('en')">ENG</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- =================== HOME PAGE =================== -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-badge" id="hero-badge">🤖 AI на базе alem.plus</div>
+    <h1>
+      <span class="line1" data-i18n="hero_line1">Подготовься к ЕНТ</span>
+      <span class="line2" data-i18n="hero_line2">с AI-репетитором</span>
+    </h1>
+    <p data-i18n="hero_desc">Персональный AI-помощник на казахском и русском языке. Объясняет темы, проверяет знания и отслеживает твой прогресс.</p>
+    <div class="hero-btns">
+      <a class="btn-primary" href="chat.html">
+        💬 <span data-i18n="btn_start_chat">Начать обучение</span>
+      </a>
+      <a class="btn-secondary" href="test.html">
+        📝 <span data-i18n="btn_start_test">Пройти тест ЕНТ</span>
+      </a>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-num">5000+</span>
+        <span class="stat-label" data-i18n="stat_questions">Вопросов ЕНТ</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">8</span>
+        <span class="stat-label" data-i18n="stat_subjects">Предметов</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">KazLLM</span>
+        <span class="stat-label" data-i18n="stat_ai">AI модель</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">3</span>
+        <span class="stat-label" data-i18n="stat_langs">Языка</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <h2 class="section-title" data-i18n="features_title">Всё что нужно для ЕНТ</h2>
+    <p class="section-sub" data-i18n="features_sub">Используем лучшие AI-инструменты от alem.plus</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon blue">🧠</div>
+        <h3 data-i18n="feat1_title">AI-репетитор</h3>
+        <p data-i18n="feat1_desc">Задавай любые вопросы по предметам. KazLLM объяснит на казахском или русском языке понятно и доступно.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon gold">📝</div>
+        <h3 data-i18n="feat2_title">Тест в формате ЕНТ</h3>
+        <p data-i18n="feat2_desc">Реальные вопросы ЕНТ с таймером. После теста AI объяснит каждую ошибку.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon red">🎙️</div>
+        <h3 data-i18n="feat3_title">Голосовой ввод</h3>
+        <p data-i18n="feat3_desc">Говори вопросы на казахском или русском языке. Speech-to-text Kazakh от alem.plus распознаёт речь точно.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon green">📊</div>
+        <h3 data-i18n="feat4_title">Статистика прогресса</h3>
+        <p data-i18n="feat4_desc">Отслеживай свой прогресс по каждому предмету. Видь слабые места и улучшай результаты.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon purple">🔍</div>
+        <h3 data-i18n="feat5_title">Умный поиск</h3>
+        <p data-i18n="feat5_desc">Embedder от alem.plus находит самые релевантные объяснения из базы знаний по теме вопроса.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon orange">🌐</div>
+        <h3 data-i18n="feat6_title">3 языка</h3>
+        <p data-i18n="feat6_desc">Интерфейс и объяснения на казахском, русском и английском языке. Учись на любом удобном.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="subjects-section">
+    <h2 class="section-title" data-i18n="subjects_title">Предметы</h2>
+    <p class="section-sub" data-i18n="subjects_sub">Все предметы ЕНТ в одном месте</p>
+    <div class="subjects-grid">
+      <div class="subject-card" onclick="openSubjectChat('math')">
+        <span class="subject-emoji">📐</span>
+        <div class="subject-name" data-i18n="subj_math">Математика</div>
+        <div class="subject-count">850 вопросов</div>
+      </div>
+      <div class="subject-card" onclick="openSubjectChat('history')">
+        <span class="subject-emoji">🏛️</span>
+        <div class="subject-name" data-i18n="subj_history">История Казахстана</div>
+        <div class="subject-count">720 вопросов</div>
+      </div>
+      <div class="subject-card" onclick="openSubjectChat('kazakh')">
+        <span class="subject-emoji">🇰🇿</span>
+        <div class="subject-name" data-i18n="subj_kazakh">Казахский язык</div>
+        <div class="subject-count">540 вопросов</div>
+      </div>
+      <div class="subject-card" onclick="openSubjectChat('biology')">
+        <span class="subject-emoji">🧬</span>
+        <div class="subject-name" data-i18n="subj_biology">Биология</div>
+        <div class="subject-count">680 вопросов</div>
+      </div>
+      <div class="subject-card" onclick="openSubjectChat('chemistry')">
+        <span class="subject-emoji">⚗️</span>
+        <div class="subject-name" data-i18n="subj_chemistry">Химия</div>
+        <div class="subject-count">590 вопросов</div>
+      </div>
+      <div class="subject-card" onclick="openSubjectChat('physics')">
+        <span class="subject-emoji">⚡</span>
+        <div class="subject-name" data-i18n="subj_physics">Физика</div>
+        <div class="subject-count">640 вопросов</div>
+      </div>
+      <div class="subject-card" onclick="openSubjectChat('geography')">
+        <span class="subject-emoji">🌍</span>
+        <div class="subject-name" data-i18n="subj_geography">География</div>
+        <div class="subject-count">420 вопросов</div>
+      </div>
+      <div class="subject-card" onclick="openSubjectChat('literature')">
+        <span class="subject-emoji">📚</span>
+        <div class="subject-name" data-i18n="subj_literature">Литература</div>
+        <div class="subject-count">380 вопросов</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// =================== DATA ===================
+const SUBJECTS = [
+  { id:'math', emoji:'📐', name:{ru:'Математика', kz:'Математика', en:'Mathematics'} },
+  { id:'history', emoji:'🏛️', name:{ru:'История Казахстана', kz:'Қазақстан тарихы', en:'History of Kazakhstan'} },
+  { id:'kazakh', emoji:'🇰🇿', name:{ru:'Казахский язык', kz:'Қазақ тілі', en:'Kazakh Language'} },
+  { id:'biology', emoji:'🧬', name:{ru:'Биология', kz:'Биология', en:'Biology'} },
+  { id:'chemistry', emoji:'⚗️', name:{ru:'Химия', kz:'Химия', en:'Chemistry'} },
+  { id:'physics', emoji:'⚡', name:{ru:'Физика', kz:'Физика', en:'Physics'} },
+  { id:'geography', emoji:'🌍', name:{ru:'География', kz:'География', en:'Geography'} },
+  { id:'literature', emoji:'📚', name:{ru:'Литература', kz:'Әдебиет', en:'Literature'} },
+];
+
+// TRANSLATIONS (сокращено для читаемости, оставлены ключевые)
+const I18N = {
+  ru: {
+    nav_home:'Главная', nav_chat:'Репетитор', nav_test:'Тест ЕНТ', nav_progress:'Прогресс',
+    hero_line1:'Подготовься к ЕНТ', hero_line2:'с AI-репетитором',
+    hero_desc:'Персональный AI-помощник на казахском и русском языке. Объясняет темы, проверяет знания и отслеживает твой прогресс.',
+    btn_start_chat:'Начать обучение', btn_start_test:'Пройти тест ЕНТ',
+    stat_questions:'Вопросов ЕНТ', stat_subjects:'Предметов', stat_ai:'AI модель', stat_langs:'Языка',
+    features_title:'Всё что нужно для ЕНТ', features_sub:'Используем лучшие AI-инструменты от alem.plus',
+    feat1_title:'AI-репетитор', feat1_desc:'Задавай любые вопросы по предметам. KazLLM объяснит на казахском или русском языке.',
+    feat2_title:'Тест в формате ЕНТ', feat2_desc:'Реальные вопросы ЕНТ с таймером. После теста AI объяснит каждую ошибку.',
+    feat3_title:'Голосовой ввод', feat3_desc:'Говори вопросы на казахском или русском. Speech-to-text Kazakh от alem.plus.',
+    feat4_title:'Статистика прогресса', feat4_desc:'Отслеживай прогресс по каждому предмету. Видь слабые места.',
+    feat5_title:'Умный поиск', feat5_desc:'Embedder от alem.plus находит самые релевантные объяснения из базы знаний.',
+    feat6_title:'3 языка', feat6_desc:'Интерфейс на казахском, русском и английском языке.',
+    subjects_title:'Предметы', subjects_sub:'Все предметы ЕНТ в одном месте',
+    subj_math:'Математика', subj_history:'История Казахстана', subj_kazakh:'Казахский язык',
+    subj_biology:'Биология', subj_chemistry:'Химия', subj_physics:'Физика',
+    subj_geography:'География', subj_literature:'Литература',
+    sidebar_subjects:'Предметы',
+    test_title:'🎯 Тест в формате ЕНТ', test_sub:'Выбери предметы и начни тест',
+    test_choose_subjects:'Выбери предметы', test_num_questions:'Количество вопросов',
+    btn_start:'Начать тест', btn_skip:'Пропустить', btn_next:'Следующий →',
+    r_correct:'Правильно', r_wrong:'Неправильно', r_skip:'Пропущено',
+    btn_retry:'Пройти ещё раз', btn_study_errors:'Разобрать ошибки с AI',
+    progress_title:'📊 Мой прогресс', progress_sub:'Твоя статистика и динамика обучения',
+    stat_tests:'Тестов пройдено', stat_avg:'Средний балл', stat_answered:'Вопросов отвечено', stat_sessions:'Сессий с репетитором',
+    progress_by_subject:'Прогресс по предметам', progress_history:'История тестов',
+    chat_welcome:'Привет! 👋 Я БілімAI — твой AI-репетитор для подготовки к ЕНТ. Я использую **KazLLM** и **Embedder** от alem.plus. Задай любой вопрос по предмету — объясню понятно!',
+    chat_placeholder:'Задай вопрос по предмету...',
+    voice_listening:'Слушаю... Говорите',
+    select_subjects:'Выбери хотя бы один предмет!',
+  },
+  kz: {
+    nav_home:'Басты бет', nav_chat:'Репетитор', nav_test:'ҰБТ тесті', nav_progress:'Прогресс',
+    hero_line1:'ҰБТ-ға дайындал', hero_line2:'AI-репетитормен',
+    hero_desc:'Қазақ және орыс тілдеріндегі жеке AI-көмекші. Тақырыптарды түсіндіреді, білімді тексереді және прогресіңді қадағалайды.',
+    btn_start_chat:'Оқуды бастау', btn_start_test:'ҰБТ тестін өту',
+    stat_questions:'ҰБТ сұрақтары', stat_subjects:'Пәндер', stat_ai:'AI модель', stat_langs:'Тіл',
+    features_title:'ҰБТ үшін қажеттінің бәрі', features_sub:'alem.plus-тан ең жақсы AI-құралдарын қолданамыз',
+    feat1_title:'AI-репетитор', feat1_desc:'Кез келген пән бойынша сұрақ қой. KazLLM қазақ немесе орыс тілінде түсіндіреді.',
+    feat2_title:'ҰБТ форматындағы тест', feat2_desc:'Таймермен шынайы ҰБТ сұрақтары. Тесттен кейін AI әр қатені түсіндіреді.',
+    feat3_title:'Дауыс енгізу', feat3_desc:'Қазақ немесе орыс тілінде сұрақ айт. alem.plus-тан Kazakh Speech-to-text.',
+    feat4_title:'Прогресс статистикасы', feat4_desc:'Әр пән бойынша прогрессті қадағала. Әлсіз жерлерді көріңіз.',
+    feat5_title:'Ақылды іздеу', feat5_desc:'alem.plus Embedder базасынан ең релевантты түсіндірмелерді табады.',
+    feat6_title:'3 тіл', feat6_desc:'Қазақ, орыс және ағылшын тілдеріндегі интерфейс.',
+    subjects_title:'Пәндер', subjects_sub:'Барлық ҰБТ пәндері бір жерде',
+    subj_math:'Математика', subj_history:'Қазақстан тарихы', subj_kazakh:'Қазақ тілі',
+    subj_biology:'Биология', subj_chemistry:'Химия', subj_physics:'Физика',
+    subj_geography:'География', subj_literature:'Әдебиет',
+    sidebar_subjects:'Пәндер',
+    test_title:'🎯 ҰБТ форматындағы тест', test_sub:'Пәндерді таңда және тестті баста',
+    test_choose_subjects:'Пәндерді таңда', test_num_questions:'Сұрақтар саны',
+    btn_start:'Тестті бастау', btn_skip:'Өткізу', btn_next:'Келесі →',
+    r_correct:'Дұрыс', r_wrong:'Қате', r_skip:'Өткізілген',
+    btn_retry:'Тағы өту', btn_study_errors:'AI-пен қателерді талқылау',
+    progress_title:'📊 Менің прогресім', progress_sub:'Сенің статистикаң және оқу динамикаң',
+    stat_tests:'Өткен тестер', stat_avg:'Орташа балл', stat_answered:'Жауап берілген сұрақтар', stat_sessions:'Репетитормен сессиялар',
+    progress_by_subject:'Пәндер бойынша прогресс', progress_history:'Тест тарихы',
+    chat_welcome:'Сәлем! 👋 Мен БілімAI — ҰБТ-ға дайындалуға арналған AI-репетиторыңмын. Мен **KazLLM** және **Embedder**-ді alem.plus-тан қолданамын. Кез келген пән бойынша сұрақ қой — түсінікті түсіндіремін!',
+    chat_placeholder:'Пән бойынша сұрақ қой...',
+    voice_listening:'Тыңдап тұрмын... Сөйлеңіз',
+    question:'Сұрақ',
+    no_data:'Әлі деректер жоқ',
+    first_test:'Бірінші тестті өтіңіз!',
+    no_history:'Тарих жоқ',
+    excellent:'🏆 Өте жақсы!',
+    great_result:'Тамаша нәтиже!',
+    good:'⭐ Жақсы!',
+    good_prep:'Тамаша дайындық!',
+    not_bad:'📈 Жаман емес',
+    improve:'Жақсы нәтиже, бірақ жақсартуға болады.',
+    study:'📚 Оқы!',
+    more_practice:'Көбірек практика қажет.',
+    dont_give_up:'💪 Бас тартпа!',
+    start_basics:'Негіздерден баста.',
+    select_subjects:'Кемінде бір пәнді таңда!',
+  },
+  en: {
+    nav_home:'Home', nav_chat:'Tutor', nav_test:'ENT Test', nav_progress:'Progress',
+    hero_line1:'Prepare for ENT', hero_line2:'with AI Tutor',
+    hero_desc:'Personal AI assistant in Kazakh and Russian. Explains topics, checks knowledge and tracks your progress.',
+    btn_start_chat:'Start Learning', btn_start_test:'Take ENT Test',
+    stat_questions:'ENT Questions', stat_subjects:'Subjects', stat_ai:'AI Model', stat_langs:'Languages',
+    features_title:'Everything for ENT', features_sub:'Using best AI tools from alem.plus',
+    feat1_title:'AI Tutor', feat1_desc:'Ask any questions on subjects. KazLLM explains in Kazakh or Russian.',
+    feat2_title:'ENT Format Test', feat2_desc:'Real ENT questions with timer. After test AI explains each mistake.',
+    feat3_title:'Voice Input', feat3_desc:'Speak questions in Kazakh or Russian. Speech-to-text Kazakh from alem.plus.',
+    feat4_title:'Progress Statistics', feat4_desc:'Track progress on each subject. See weak spots.',
+    feat5_title:'Smart Search', feat5_desc:'Embedder from alem.plus finds most relevant explanations from knowledge base.',
+    feat6_title:'3 Languages', feat6_desc:'Interface in Kazakh, Russian and English.',
+    subjects_title:'Subjects', subjects_sub:'All ENT subjects in one place',
+    subj_math:'Mathematics', subj_history:'Kazakhstan History', subj_kazakh:'Kazakh Language',
+    subj_biology:'Biology', subj_chemistry:'Chemistry', subj_physics:'Physics',
+    subj_geography:'Geography', subj_literature:'Literature',
+    sidebar_subjects:'Subjects',
+    test_title:'🎯 ENT Format Test', test_sub:'Choose subjects and start test',
+    test_choose_subjects:'Choose subjects', test_num_questions:'Number of questions',
+    btn_start:'Start Test', btn_skip:'Skip', btn_next:'Next →',
+    r_correct:'Correct', r_wrong:'Wrong', r_skip:'Skipped',
+    btn_retry:'Take Again', btn_study_errors:'Review Errors with AI',
+    progress_title:'📊 My Progress', progress_sub:'Your statistics and learning dynamics',
+    stat_tests:'Tests Taken', stat_avg:'Average Score', stat_answered:'Questions Answered', stat_sessions:'Tutor Sessions',
+    progress_by_subject:'Progress by Subject', progress_history:'Test History',
+    chat_welcome:'Hello! 👋 I\'m БілімAI — your AI tutor for ENT preparation. I use **KazLLM** and **Embedder** from alem.plus. Ask any question on a subject — I\'ll explain clearly!',
+    chat_placeholder:'Ask a question on the subject...',
+    voice_listening:'Listening... Speak',
+    question:'Question',
+    no_data:'No data yet',
+    first_test:'Take the first test!',
+    no_history:'No history',
+    excellent:'🏆 Excellent!',
+    great_result:'Brilliant result!',
+    good:'⭐ Good!',
+    good_prep:'Great preparation!',
+    not_bad:'📈 Not bad',
+    improve:'Good result, but there\'s room for improvement.',
+    study:'📚 Study!',
+    more_practice:'Need more practice.',
+    dont_give_up:'💪 Don\'t give up!',
+    start_basics:'Start with basics.',
+    select_subjects:'Choose at least one subject!',
+  }
+};
+
+// Копируем недостающие переводы для kz и en (для краткости используем ru как fallback)
+for (let lang of ['kz','en']) {
+  for (let key in I18N.ru) {
+    if (!I18N[lang][key]) I18N[lang][key] = I18N.ru[key];
+  }
+}
+
+// =================== API KEYS (alem.plus) ===================
+const ALEM_API = {
+  alemllm: { key: 'sk-O1GwtY734qQtiZw9YlRVCQ', url: 'https://llm.alem.ai/v1/chat/completions', model: 'alemllm' },
+  kazllm: { key: 'sk-r-OVjlrI_QRGBC8BW9tKvw', url: 'https://llm.alem.ai/v1/chat/completions', model: 'kazllm' },
+  stt: { key: 'sk-v-NTBaT--JFb8Q6eL4lgog', url: 'https://llm.alem.ai/v1/audio/transcriptions' },
+  embedder: { key: 'sk-Cxa2F3WzR41rCC0Ww2iQOA', url: 'https://llm.alem.ai/v1/embeddings' }
+  
+};
+
+// STATE
+let currentLang = 'ru';
+let currentSubject = 'math';
+let messages = [];
+let chatSessionCount = parseInt(localStorage.getItem('chatSessions')||'0');
+
+// =================== LANG ===================
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['kz','ru','en'][i] === lang);
+  });
+  applyTranslations();
+  renderSubjectList();
+  if (document.getElementById('subject-selector')) {
+    renderSubjectSelector();
+  }
+  renderProgress();
+  updateChatSubjectHeader();
+  // If test is active, re-render the current question
+  if (document.getElementById('test-active').style.display === 'block') {
+    renderQuestion();
+  }
+
+  updateLangDropdownUI();
+  closeLangMenu();
+}
+
+function updateLangDropdownUI() {
+  const map = { kz: 'ҚАЗ', ru: 'РУС', en: 'ENG' };
+  const current = document.querySelector('.lang-current');
+  if (current) current.textContent = map[currentLang] || 'РУС';
+  document.querySelectorAll('.lang-option').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === currentLang);
+  });
+}
+
+function applyTranslations() {
+  const t = I18N[currentLang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.textContent = t[key];
+  });
+  const inp = document.getElementById('chat-input');
+  if (inp) inp.placeholder = t.chat_placeholder || '';
+}
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const targetPage = document.getElementById('page-'+page);
+  if (targetPage) targetPage.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nav-'+page);
+  if (nb) nb.classList.add('active');
+  window.scrollTo(0,0);
+  if (page === 'progress') renderProgress();
+  if (page === 'chat') initChat();
+}
+
+function toggleMobileMenu() {
+  document.body.classList.toggle('menu-open');
+}
+
+function closeMobileMenu() {
+  document.body.classList.remove('menu-open');
+}
+
+function toggleLangMenu() {
+  document.body.classList.toggle('lang-open');
+}
+
+function closeLangMenu() {
+  document.body.classList.remove('lang-open');
+}
+
+function openSubjectChat(subjectId) {
+  // Запоминаем выбранный предмет и переходим на страницу репетитора
+  localStorage.setItem('selectedSubject', subjectId);
+  window.location.href = 'chat.html';
+}
+
+// CHAT functions
+function initChat() {
+  renderSubjectList();
+  updateChatSubjectHeader();
+  if (messages.length === 0) {
+    const welcome = I18N[currentLang].chat_welcome || I18N.ru.chat_welcome;
+    addMessage('ai', welcome);
+  }
+}
+
+function updateChatSubjectHeader() {
+  const s = SUBJECTS.find(x=>x.id===currentSubject);
+  if (!s) return;
+  const emojiEl = document.getElementById('chat-subject-emoji');
+  const nameEl = document.getElementById('chat-subject-name');
+  if (emojiEl) emojiEl.textContent = s.emoji;
+  if (nameEl) nameEl.textContent = s.name[currentLang];
+}
+
+function renderSubjectList() {
+  const list = document.getElementById('subject-list');
+  if (!list) return;
+  list.innerHTML = SUBJECTS.map(s => `
+    <div class="subject-item ${s.id===currentSubject?'active':''}" onclick="selectSubject('${s.id}')">
+      <span class="subject-item-emoji">${s.emoji}</span>
+      <span class="subject-item-name">${s.name[currentLang]}</span>
+      <span class="subject-item-count">${(QUESTIONS_DB[s.id]||[]).length}</span>
+    </div>
+  `).join('');
+}
+
+function selectSubject(id) {
+  currentSubject = id;
+  messages = [];
+  const container = document.getElementById('messages-container');
+  if (container) container.innerHTML = '';
+  renderSubjectList();
+  updateChatSubjectHeader();
+  const welcome = I18N[currentLang].chat_welcome || I18N.ru.chat_welcome;
+  addMessage('ai', welcome);
+}
+
+function addMessage(role, text) {
+  messages.push({role, text});
+  const container = document.getElementById('messages-container');
+  if (!container) return;
+  const div = document.createElement('div');
+  div.className = `message ${role}`;
+  const avatar = document.createElement('div');
+  avatar.className = `msg-avatar ${role}`;
+  avatar.textContent = role === 'ai' ? '🤖' : '👤';
+  const content = document.createElement('div');
+  content.className = 'msg-content';
+  content.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  div.appendChild(avatar);
+  div.appendChild(content);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  if (!input) return;
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  addMessage('user', text);
+
+  const subject = SUBJECTS.find(s => s.id === currentSubject);
+  const subjectName = subject ? subject.name[currentLang] : '';
+  const systemPrompt = `Ты БілімAI — AI-репетитор для подготовки к ЕНТ. Текущий предмет: ${subjectName}. Отвечай на русском языке. Объясняй понятно.`;
+  const api = ALEM_API.alemllm;
+  const historyMessages = messages.slice(-8).map(m => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text }));
+  const messagesPayload = [{ role: 'system', content: systemPrompt }, ...historyMessages];
+  try {
+    const response = await fetch(api.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${api.key}`
+      },
+      body: JSON.stringify({
+        model: api.model,
+        messages: messagesPayload,
+        max_tokens: 800,
+        temperature: 0.7
+      })
+    });
+
+    // ❗ ПРОВЕРКА ОШИБКИ
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('API ERROR:', response.status, errorText);
+      throw new Error(`API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log('API RESPONSE:', data);
+
+    // ❗ УМНАЯ ОБРАБОТКА ОТВЕТА
+    let reply = '';
+
+    if (data.choices && data.choices[0]?.message?.content) {
+      reply = data.choices[0].message.content;
+    } else if (data.content && data.content[0]?.text) {
+      reply = data.content[0].text;
+    } else if (data.message) {
+      reply = data.message;
+    } else {
+      reply = '⚠️ Непонятный ответ от сервера';
+      console.error('UNKNOWN FORMAT:', data);
+    }
+
+    // удалить "печатает"
+    messages.pop();
+    const container = document.getElementById('messages-container');
+    if (container) container.lastChild?.remove();
+
+    addMessage('ai', reply);
+
+    chatSessionCount++;
+    localStorage.setItem('chatSessions', chatSessionCount);
+
+  } catch (err) {
+    console.error('SEND ERROR:', err);
+
+    // удалить "печатает"
+    messages.pop();
+    const container = document.getElementById('messages-container');
+    if (container) container.lastChild?.remove();
+
+    addMessage('ai', `❌ Ошибка: ${err.message}`);
+  }
+}
+
+function clearChat() { messages = []; const container = document.getElementById('messages-container'); if (container) container.innerHTML = ''; const welcome = I18N[currentLang].chat_welcome || I18N.ru.chat_welcome; addMessage('ai', welcome); }
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 150) + 'px'; }
+
+// Voice (упрощённо)
+function toggleVoice() { alert('Голосовой ввод доступен в браузерах с поддержкой SpeechRecognition'); }
+function transcribeAudio() { return Promise.resolve(''); }
+
+// =================== INIT ===================
+window.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+  updateLangDropdownUI();
+  renderSubjectList();
+  if (document.getElementById('subject-selector')) {
+    renderSubjectSelector();
+  }
+  renderProgress();
+  // Плавающая кнопка для быстрого доступа к репетиторам
+  const fab = document.getElementById('fabTutorsBtn');
+  if (fab) {
+    fab.addEventListener('click', () => {
+      const subjectsSection = document.querySelector('.subjects-section');
+      if (subjectsSection) {
+        subjectsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        showPage('home');
+        setTimeout(() => {
+          document.querySelector('.subjects-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
+    });
+  }
+  // Инициализация чата
+  initChat();
+
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      closeMobileMenu();
+      closeLangMenu();
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) {
+      closeMobileMenu();
+      closeLangMenu();
+    }
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeMobileMenu();
+      closeLangMenu();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.lang-dropdown')) closeLangMenu();
+  });
+});
+</script>
+</body>
+</html>

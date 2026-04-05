@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>БілімАI — Тест ЕНТ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/x-icon" href="BilimAI-logo.png">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #0f1628;
+  --bg3: #141d35;
+  --surface: #1a2444;
+  --surface2: #1f2b50;
+  --border: rgba(99,179,237,0.15);
+  --accent: #4f9cf9;
+  --accent2: #7b5cf9;
+  --accent3: #f97b4f;
+  --gold: #f5c842;
+  --green: #3ecf8e;
+  --red: #f96060;
+  --text: #e8eeff;
+  --text2: #8da0c4;
+  --text3: #4d6080;
+  --r: 16px;
+  --r2: 24px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family: 'Onest', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+  opacity:.4;
+}
+
+/* GRID BG */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(79,156,249,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,156,249,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* HEADER */
+header {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(1200px, calc(100% - 24px));
+  z-index:100;
+  padding: 0 1rem;
+  height: 62px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background: rgba(10,14,26,0.9);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.logo span {
+  background: linear-gradient(135deg, var(--accent2), var(--accent3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.header-right {
+  display:flex;
+  align-items:center;
+  gap: 1rem;
+}
+
+/* LANGUAGE SWITCHER */
+.lang-switcher {
+  display:flex;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.lang-btn {
+  padding: 5px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Onest', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: all 0.2s;
+}
+
+.lang-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.lang-dropdown {
+  position: relative;
+  display: none;
+}
+
+.lang-current {
+  min-width: 72px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Onest', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 92px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(10,14,26,0.98);
+  border: 1px solid var(--border);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 120;
+}
+
+.lang-option {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Onest', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.lang-option.active {
+  background: rgba(79,156,249,0.15);
+  border-color: rgba(79,156,249,0.35);
+  color: var(--text);
+}
+
+.nav-links {
+  display:flex;
+  gap: 0.5rem;
+}
+
+.nav-link {
+  padding: 8px 16px;
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 0.9rem;
+  border-radius: 10px;
+  transition: all 0.2s;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-family: 'Onest', sans-serif;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* PAGES */
+.page { display:none; position:relative; z-index:1; }
+.page.active { display:block; }
+
+/* =================== TEST PAGE =================== */
+#page-test {
+  min-height: 100vh;
+  padding-top: 72px;
+}
+
+.test-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.test-header {
+  text-align:center;
+  margin-bottom: 2rem;
+}
+
+.test-header h2 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.03em;
+}
+
+.test-header p {
+  color: var(--text2);
+  font-size: 1.1rem;
+}
+
+/* SETUP */
+.test-setup {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.test-setup h3 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.subject-selector {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.subject-item {
+  display:flex;
+  align-items:center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.subject-item:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.subject-item.active {
+  border-color: var(--accent);
+  background: rgba(79,156,249,0.1);
+}
+
+.subject-item-emoji {
+  font-size: 1.5rem;
+}
+
+.subject-item-name {
+  font-weight: 500;
+}
+
+.subject-item-count {
+  margin-left:auto;
+  color: var(--text2);
+  font-size: 0.9rem;
+}
+
+/* ACTIVE TEST */
+.test-active { display:none; }
+
+.test-meta {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom: 1rem;
+}
+
+.test-counter {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.test-timer {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 0.5rem 1rem;
+}
+
+.test-timer.warning {
+  color: var(--red);
+  background: rgba(249,96,96,0.1);
+  border-color: rgba(249,96,96,0.2);
+}
+
+.test-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--bg2);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.test-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.question-subject-tag {
+  display:inline-flex;
+  align-items:center;
+  gap: 0.5rem;
+  background: rgba(79,156,249,0.1);
+  border: 1px solid rgba(79,156,249,0.3);
+  border-radius: 20px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.question-text {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.options-grid {
+  display:grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.option-btn {
+  display:flex;
+  align-items:center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 1rem;
+  text-align:left;
+  color: var(--text);
+}
+
+.option-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.option-btn.correct {
+  border-color: var(--green);
+  background: rgba(62,207,142,0.1);
+}
+
+.option-btn.wrong {
+  border-color: var(--red);
+  background: rgba(249,96,96,0.1);
+}
+
+.option-letter {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width: 32px;
+  height: 32px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  font-weight: 600;
+  flex-shrink:0;
+}
+
+.explanation-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  display:none;
+}
+
+.explanation-box.show {
+  display:block;
+}
+
+.test-btn-row {
+  display:flex;
+  gap: 1rem;
+  justify-content:center;
+  margin-top: 2rem;
+}
+
+/* TEST RESULTS */
+.test-results {
+  display:none;
+  text-align:center;
+}
+
+.result-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--pct) * 1%), var(--bg2) 0);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  margin: 0 auto 2rem;
+  position:relative;
+}
+
+.result-circle::before {
+  content:'';
+  position:absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.result-score {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent);
+  position:relative;
+  z-index:1;
+}
+
+.result-total {
+  font-size: 0.9rem;
+  color: var(--text2);
+  position:relative;
+  z-index:1;
+}
+
+.result-grade {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.result-message {
+  font-size: 1.1rem;
+  color: var(--text2);
+  margin-bottom: 2rem;
+  max-width: 400px;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+.result-details {
+  display:flex;
+  justify-content:center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.result-detail-item {
+  text-align:center;
+}
+
+.result-detail-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display:block;
+  margin-bottom: 0.25rem;
+}
+
+.result-detail-label {
+  font-size: 0.9rem;
+  color: var(--text2);
+}
+
+/* =================== МОБИЛЬНАЯ АДАПТАЦИЯ ДЛЯ HEADER =================== */
+@media (max-width: 1100px) {
+  header {
+    top: 0;
+    left: 0;
+    right: 0;
+    transform: none;
+    width: 100%;
+    padding: 0 0.75rem;
+    height: 60px;
+    gap: 0.75rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    background: rgba(10,14,26,0.96);
+  }
+
+  .logo {
+    font-size: 1.15rem;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-links {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.9rem;
+    background: rgba(10,14,26,0.97);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    transform: translateY(-120%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 99;
+  }
+
+  .nav-link {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+  }
+
+  .header-right {
+    margin-left: auto;
+  }
+
+  .lang-switcher {
+    display: none;
+  }
+
+  .lang-dropdown {
+    display: block;
+  }
+
+  body.menu-open .nav-links {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body.menu-open {
+    overflow: hidden;
+  }
+
+  body.lang-open .lang-menu {
+    display: flex;
+  }
+}
+
+/* TEST MOBILE FIXES */
+@media (max-width: 768px) {
+  .test-container {
+    padding: 1rem;
+    max-width: 100%;
+  }
+  
+  .test-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .test-counter {
+    font-size: 0.95rem;
+  }
+  
+  .test-timer {
+    font-size: 1rem;
+    padding: 0.4rem 0.8rem;
+    width: 100%;
+    text-align: center;
+  }
+  
+  .question-card {
+    padding: 1.2rem 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .question-text {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  
+  .option-btn {
+    padding: 0.9rem 1rem;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    min-height: 44px;
+    touch-action: manipulation;
+    flex-wrap: wrap;
+  }
+  
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  
+  .explanation-box {
+    padding: 1rem;
+    font-size: 0.9rem;
+  }
+  
+  .test-btn-row {
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  
+  .btn-primary, .btn-secondary {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    min-height: 44px;
+  }
+  
+  .result-circle {
+    width: 100px;
+    height: 100px;
+    font-size: 2.5rem;
+  }
+  
+  .result-score {
+    font-size: 2rem;
+  }
+  
+  .result-total {
+    font-size: 0.8rem;
+  }
+  
+  .result-grade {
+    font-size: 2rem;
+    margin: 1rem 0;
+  }
+  
+  .result-details {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+  }
+  
+  .result-detail-item {
+    flex: 1;
+    min-width: 80px;
+  }
+}
+
+@media (max-width: 480px) {
+  .test-container {
+    padding: 0.75rem;
+  }
+  
+  .test-header h2 {
+    font-size: 1.5rem;
+  }
+  
+  .test-setup h3 {
+    font-size: 1.2rem;
+  }
+  
+  .subject-item {
+    padding: 0.6rem;
+    font-size: 0.8rem;
+    min-height: 40px;
+    touch-action: manipulation;
+  }
+  
+  .question-card {
+    padding: 1rem 0.75rem;
+  }
+  
+  .question-text {
+    font-size: 0.95rem;
+  }
+  
+  .option-btn {
+    padding: 0.8rem 0.75rem;
+    min-height: 44px;
+  }
+}
+
+/* BUTTONS */
+.btn-primary {
+  padding: 0.875rem 1.5rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  border: none;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-family: 'Onest', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(79,156,249,0.35);
+}
+
+.btn-secondary {
+  padding: 0.875rem 1.5rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  cursor: pointer;
+  font-family: 'Onest', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  background: var(--bg2);
+}
+
+/* SELECT */
+select {
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  font-family: 'Onest', sans-serif;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+select:hover {
+  border-color: var(--accent);
+}
+
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+select option {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* SCROLLBAR GLOBAL */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER - полная копия из index.html -->
+<header>
+  <a class="logo" href="#" onclick="window.location.href='index.html'; return false;">БілімA<span>I</span></a>
+  <button class="menu-toggle" type="button" aria-label="Toggle navigation" onclick="toggleMobileMenu()">☰</button>
+  <nav class="nav-links">
+    <a href="#" onclick="window.location.href='index.html'; return false;" class="nav-link" id="nav-home"><span data-i18n="nav_home">Главная</span></a>
+    <a href="chat.html" class="nav-link" id="nav-chat"><span data-i18n="nav_chat">Репетитор</span></a>
+    <a href="test.html" class="nav-link active" id="nav-test"><span data-i18n="nav_test">Тест ЕНТ</span></a>
+    <a href="progress.html" class="nav-link" id="nav-progress"><span data-i18n="nav_progress">Прогресс</span></a>
+  </nav>
+  <div class="header-right">
+    <div class="lang-switcher">
+      <button class="lang-btn" onclick="setLang('kz')">ҚАЗ</button>
+      <button class="lang-btn active" onclick="setLang('ru')">РУС</button>
+      <button class="lang-btn" onclick="setLang('en')">ENG</button>
+    </div>
+    <div class="lang-dropdown">
+      <button class="lang-current" type="button" onclick="toggleLangMenu()">РУС</button>
+      <div class="lang-menu">
+        <button class="lang-option" data-lang="kz" type="button" onclick="setLang('kz')">ҚАЗ</button>
+        <button class="lang-option active" data-lang="ru" type="button" onclick="setLang('ru')">РУС</button>
+        <button class="lang-option" data-lang="en" type="button" onclick="setLang('en')">ENG</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="page-test" class="page active">
+  <div class="test-container">
+    <div class="test-header">
+      <h2 data-i18n="test_title">🎯 Тест в формате ЕНТ</h2>
+      <p data-i18n="test_sub" style="color:var(--text2)">Выбери предметы и начни тест</p>
+    </div>
+
+    <!-- SETUP -->
+    <div class="test-setup" id="test-setup">
+      <h3 data-i18n="test_choose_subjects">Выбери предметы</h3>
+      <div class="subject-selector" id="subject-selector"></div>
+
+      <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:0.85rem;color:var(--text2);margin-bottom:8px;" data-i18n="test_num_questions">Количество вопросов</div>
+          <select id="q-count">
+            <option value="10">10 вопросов</option>
+            <option value="20" selected>20 вопросов</option>
+            <option value="40">40 вопросов</option>
+            <option value="120">120 вопросов (полный ЕНТ)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="startTest()" style="margin-top:auto">
+          🚀 <span class="" data-i18n="btn_start">Начать тест</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ACTIVE TEST -->
+    <div class="test-active" id="test-active">
+      <div class="test-meta">
+        <span class="test-counter" id="test-counter">Вопрос 1 из 20</span>
+        <span class="test-timer" id="test-timer">40:00</span>
+      </div>
+      <div class="test-progress-bar">
+        <div class="test-progress-fill" id="test-progress" style="width:0%"></div>
+      </div>
+
+      <div class="question-card" id="question-card">
+        <div class="question-subject-tag" id="q-subject-tag">📐 Математика</div>
+        <p class="question-text" id="question-text">Вопрос загружается...</p>
+      </div>
+
+      <div class="options-grid" id="options-grid"></div>
+
+      <div class="explanation-box" id="explanation-box">
+        <strong>💡 Объяснение:</strong> <span id="explanation-text"></span>
+      </div>
+
+      <div class="test-btn-row">
+        <button class="btn-secondary" onclick="skipQuestion()" id="skip-btn" data-i18n="btn_skip">Пропустить</button>
+        <button class="btn-primary" onclick="nextQuestion()" id="next-btn" style="display:none" data-i18n="btn_next">Следующий →</button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="test-results" id="test-results">
+      <div class="result-circle" id="result-circle">
+        <span class="result-score" id="result-score">0</span>
+        <span class="result-total" id="result-total">из 20</span>
+      </div>
+      <div class="result-grade" id="result-grade">🎯</div>
+      <p class="result-message" id="result-message"></p>
+      <div class="result-details">
+        <div class="result-detail-item">
+          <span class="result-detail-num" id="r-correct" style="color:var(--green)">0</span>
+          <span class="result-detail-label" data-i18n="r_correct">Правильно</span>
+        </div>
+        <div class="result-detail-item">
+          <span class="result-detail-num" id="r-wrong" style="color:var(--red)">0</span>
+          <span class="result-detail-label" data-i18n="r_wrong">Неправильно</span>
+        </div>
+        <div class="result-detail-item">
+          <span class="result-detail-num" id="r-skip" style="color:var(--gold)">0</span>
+          <span class="result-detail-label" data-i18n="r_skip">Пропущено</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="startTest()">🔄 <span data-i18n="btn_retry">Пройти ещё раз</span></button>
+        <button class="btn-secondary" onclick="window.location.href='chat.html'">💬 <span data-i18n="btn_study_errors">Разобрать ошибки с AI</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// I18N translations
+const I18N = {
+  ru: {
+    nav_home:'Главная', nav_chat:'Репетитор', nav_test:'Тест ЕНТ', nav_progress:'Прогресс',
+    hero_line1:'Подготовься к ЕНТ', hero_line2:'с AI-репетитором',
+    hero_desc:'Персональный AI-ассистент на казахском и русском языке. Объясняет темы, проверяет знания и отслеживает твой прогресс.',
+    btn_start_chat:'Начать обучение', btn_start_test:'Пройти тест ЕНТ',
+    stat_questions:'Вопросов ЕНТ', stat_subjects:'Предметов', stat_ai:'AI модель', stat_langs:'Языка',
+    features_title:'Всё что нужно для ЕНТ', features_sub:'Используем лучшие AI-инструменты от alem.plus',
+    feat1_title:'AI-репетитор', feat1_desc:'Задавай любые вопросы по предметам. KazLLM объяснит на казахском или русском языке.',
+    feat2_title:'Тест в формате ЕНТ', feat2_desc:'Реальные вопросы ЕНТ с таймером. После теста AI объяснит каждую ошибку.',
+    feat3_title:'Голосовой ввод', feat3_desc:'Говори вопросы на казахском или русском. Speech-to-text Kazakh от alem.plus.',
+    feat4_title:'Статистика прогресса', feat4_desc:'Отслеживай прогресс по каждому предмету. Видь слабые места.',
+    feat5_title:'Умный поиск', feat5_desc:'Embedder от alem.plus находит самые релевантные объяснения из базы знаний.',
+    feat6_title:'3 языка', feat6_desc:'Интерфейс на казахском, русском и английском языке.',
+    subjects_title:'Предметы', subjects_sub:'Все предметы ЕНТ в одном месте',
+    subj_math:'Математика', subj_history:'История Казахстана', subj_kazakh:'Казахский язык',
+    subj_biology:'Биология', subj_chemistry:'Химия', subj_physics:'Физика',
+    subj_geography:'География', subj_literature:'Литература',
+    sidebar_subjects:'Предметы',
+    test_title:'🎯 Тест в формате ЕНТ', test_sub:'Выбери предметы и начни тест',
+    test_choose_subjects:'Выбери предметы', test_num_questions:'Количество вопросов',
+    btn_start:'Начать тест', btn_skip:'Пропустить', btn_next:'Следующий →',
+    r_correct:'Правильно', r_wrong:'Неправильно', r_skip:'Пропущено',
+    btn_retry:'Пройти ещё раз', btn_study_errors:'Разобрать ошибки с AI',
+    progress_title:'📊 Мой прогресс', progress_sub:'Твоя статистика и динамика обучения',
+    stat_tests:'Тестов пройдено', stat_avg:'Средний балл', stat_answered:'Вопросов отвечено', stat_sessions:'Сессий с репетитором',
+    progress_by_subject:'Прогресс по предметам', progress_history:'История тестов',
+    chat_welcome:'Привет! 👋 Я БілімAI — твой AI-репетитор для подготовки к ЕНТ. Я использую **KazLLM** и **Embedder** от alem.plus. Задай любой вопрос по предмету — объясню понятно!',
+    chat_placeholder:'Задай вопрос по предмету...',
+    voice_listening:'Слушаю... Говорите',
+    question:'Вопрос',
+    no_data:'Пока нет данных',
+    first_test:'Пройди первый тест!',
+    no_history:'Нет истории',
+    excellent:'🏆 Отлично!',
+    great_result:'Блестящий результат!',
+    good:'⭐ Хорошо!',
+    good_prep:'Отличная подготовка!',
+    not_bad:'📈 Неплохо',
+    improve:'Хороший результат, но есть что улучшить.',
+    study:'📚 Учись!',
+    more_practice:'Нужно больше практики.',
+    dont_give_up:'💪 Не сдавайся!',
+    start_basics:'Начни с основ.',
+    select_subjects:'Выбери хотя бы один предмет!',
+  },
+  kz: {
+    nav_home:'Басты бет', nav_chat:'Репетитор', nav_test:'ҰБТ тесті', nav_progress:'Прогресс',
+    hero_line1:'ҰБТ-ға дайындал', hero_line2:'AI-репетитормен',
+    hero_desc:'Қазақ және орыс тілдеріндегі жеке AI-көмекші. Тақырыптарды түсіндіреді, білімді тексереді және прогресіңді қадағалайды.',
+    btn_start_chat:'Оқуды бастау', btn_start_test:'ҰБТ тестін өту',
+    stat_questions:'ҰБТ сұрақтары', stat_subjects:'Пәндер', stat_ai:'AI модель', stat_langs:'Тіл',
+    features_title:'ҰБТ үшін қажеттінің бәрі', features_sub:'alem.plus-тан ең жақсы AI-құралдарын қолданамыз',
+    feat1_title:'AI-репетитор', feat1_desc:'Кез келген пән бойынша сұрақ қой. KazLLM қазақ немесе орыс тілінде түсіндіреді.',
+    feat2_title:'ҰБТ форматындағы тест', feat2_desc:'Таймермен шынайы ҰБТ сұрақтары. Тесттен кейін AI әр қатені түсіндіреді.',
+    feat3_title:'Дауыс енгізу', feat3_desc:'Қазақ немесе орыс тілінде сұрақ айт. alem.plus-тан Kazakh Speech-to-text.',
+    feat4_title:'Прогресс статистикасы', feat4_desc:'Әр пән бойынша прогрессті қадағала. Әлсіз жерлерді көріңіз.',
+    feat5_title:'Ақылды іздеу', feat5_desc:'alem.plus Embedder базасынан ең релевантты түсіндірмелерді табады.',
+    feat6_title:'3 тіл', feat6_desc:'Қазақ, орыс және ағылшын тілдеріндегі интерфейс.',
+    subjects_title:'Пәндер', subjects_sub:'Барлық ҰБТ пәндері бір жерде',
+    subj_math:'Математика', subj_history:'Қазақстан тарихы', subj_kazakh:'Қазақ тілі',
+    subj_biology:'Биология', subj_chemistry:'Химия', subj_physics:'Физика',
+    subj_geography:'География', subj_literature:'Әдебиет',
+    sidebar_subjects:'Пәндер',
+    test_title:'🎯 ҰБТ форматындағы тест', test_sub:'Пәндерді таңда және тестті баста',
+    test_choose_subjects:'Пәндерді таңда', test_num_questions:'Сұрақтар саны',
+    btn_start:'Тестті бастау', btn_skip:'Өткізу', btn_next:'Келесі →',
+    r_correct:'Дұрыс', r_wrong:'Қате', r_skip:'Өткізілген',
+    btn_retry:'Тағы өту', btn_study_errors:'AI-пен қателерді талқылау',
+    progress_title:'📊 Менің прогресім', progress_sub:'Сенің статистикаң және оқу динамикаң',
+    stat_tests:'Өткен тестер', stat_avg:'Орташа балл', stat_answered:'Жауап берілген сұрақтар', stat_sessions:'Репетитормен сессиялар',
+    progress_by_subject:'Пәндер бойынша прогресс', progress_history:'Тест тарихы',
+    chat_welcome:'Сәлем! 👋 Мен БілімAI — ҰБТ-ға дайындалуға арналған AI-репетиторыңмын. Мен **KazLLM** және **Embedder**-ді alem.plus-тан қолданамын. Кез келген пән бойынша сұрақ қой — түсінікті түсіндіремін!',
+    chat_placeholder:'Пән бойынша сұрақ қой...',
+    voice_listening:'Тыңдап тұрмын... Сөйлеңіз',
+    question:'Сұрақ',
+    no_data:'Әлі деректер жоқ',
+    first_test:'Бірінші тестті өтіңіз!',
+    no_history:'Тарих жоқ',
+    excellent:'🏆 Өте жақсы!',
+    great_result:'Тамаша нәтиже!',
+    good:'⭐ Жақсы!',
+    good_prep:'Тамаша дайындық!',
+    not_bad:'📈 Жаман емес',
+    improve:'Жақсы нәтиже, бірақ жақсартуға болады.',
+    study:'📚 Оқы!',
+    more_practice:'Көбірек практика қажет.',
+    dont_give_up:'💪 Бас тартпа!',
+    start_basics:'Негіздерден баста.',
+    select_subjects:'Кемінде бір пәнді таңда!',
+  },
+  en: {
+    nav_home:'Home', nav_chat:'Tutor', nav_test:'ENT Test', nav_progress:'Progress',
+    hero_line1:'Prepare for ENT', hero_line2:'with AI Tutor',
+    hero_desc:'Personal AI assistant in Kazakh and Russian. Explains topics, checks knowledge and tracks your progress.',
+    btn_start_chat:'Start Learning', btn_start_test:'Take ENT Test',
+    stat_questions:'ENT Questions', stat_subjects:'Subjects', stat_ai:'AI Model', stat_langs:'Languages',
+    features_title:'Everything for ENT', features_sub:'Using best AI tools from alem.plus',
+    feat1_title:'AI Tutor', feat1_desc:'Ask any questions on subjects. KazLLM explains in Kazakh or Russian.',
+    feat2_title:'ENT Format Test', feat2_desc:'Real ENT questions with timer. After test AI explains each mistake.',
+    feat3_title:'Voice Input', feat3_desc:'Speak questions in Kazakh or Russian. Speech-to-text Kazakh from alem.plus.',
+    feat4_title:'Progress Statistics', feat4_desc:'Track progress on each subject. See weak spots.',
+    feat5_title:'Smart Search', feat5_desc:'Embedder from alem.plus finds most relevant explanations from knowledge base.',
+    feat6_title:'3 Languages', feat6_desc:'Interface in Kazakh, Russian and English.',
+    subjects_title:'Subjects', subjects_sub:'All ENT subjects in one place',
+    subj_math:'Mathematics', subj_history:'Kazakhstan History', subj_kazakh:'Kazakh Language',
+    subj_biology:'Biology', subj_chemistry:'Chemistry', subj_physics:'Physics',
+    subj_geography:'Geography', subj_literature:'Literature',
+    sidebar_subjects:'Subjects',
+    test_title:'🎯 ENT Format Test', test_sub:'Choose subjects and start test',
+    test_choose_subjects:'Choose subjects', test_num_questions:'Number of questions',
+    btn_start:'Start Test', btn_skip:'Skip', btn_next:'Next →',
+    r_correct:'Correct', r_wrong:'Wrong', r_skip:'Skipped',
+    btn_retry:'Take Again', btn_study_errors:'Review Errors with AI',
+    progress_title:'📊 My Progress', progress_sub:'Your statistics and learning dynamics',
+    stat_tests:'Tests Taken', stat_avg:'Average Score', stat_answered:'Questions Answered', stat_sessions:'Tutor Sessions',
+    progress_by_subject:'Progress by Subject', progress_history:'Test History',
+    chat_welcome:'Hello! 👋 I\'m БілімAI — your AI tutor for ENT preparation. I use **KazLLM** and **Embedder** from alem.plus. Ask any question on a subject — I\'ll explain clearly!',
+    chat_placeholder:'Ask a question on the subject...',
+    voice_listening:'Listening... Speak',
+    question:'Question',
+    no_data:'No data yet',
+    first_test:'Take the first test!',
+    no_history:'No history',
+    excellent:'🏆 Excellent!',
+    great_result:'Brilliant result!',
+    good:'⭐ Good!',
+    good_prep:'Great preparation!',
+    not_bad:'📈 Not bad',
+    improve:'Good result, but there\'s room for improvement.',
+    study:'📚 Study!',
+    more_practice:'Need more practice.',
+    dont_give_up:'💪 Don\'t give up!',
+    start_basics:'Start with basics.',
+    select_subjects:'Choose at least one subject!',
+  }
+};
+
+// Копируем недостающие переводы для kz и en
+for (let lang of ['kz','en']) {
+  for (let key in I18N.ru) {
+    if (!I18N[lang][key]) I18N[lang][key] = I18N.ru[key];
+  }
+}
+
+// ENT QUESTIONS DATABASE - РАСШИРЕНА ДО 50+ ВОПРОСОВ
+const QUESTIONS_DB = {
+  math: [
+    { q:{ru:'Найдите значение выражения: log₂(32)', kz:'log₂(32) өрнегінің мәнін табыңыз', en:'Find the value of the expression: log₂(32)'}, opts:[{ru:'3',kz:'3',en:'3'},{ru:'4',kz:'4',en:'4'},{ru:'5',kz:'5',en:'5'},{ru:'6',kz:'6',en:'6'}], ans:2, exp:{ru:'log₂(32) = log₂(2⁵) = 5', kz:'log₂(32) = log₂(2⁵) = 5', en:'log₂(32) = log₂(2⁵) = 5'} },
+    { q:{ru:'Решите уравнение: 2x² - 8 = 0', kz:'Теңдеуді шешіңіз: 2x² - 8 = 0', en:'Solve the equation: 2x² - 8 = 0'}, opts:[{ru:'x = ±1',kz:'x = ±1',en:'x = ±1'},{ru:'x = ±2',kz:'x = ±2',en:'x = ±2'},{ru:'x = ±4',kz:'x = ±4',en:'x = ±4'},{ru:'x = ±8',kz:'x = ±8',en:'x = ±8'}], ans:1, exp:{ru:'2x² = 8, x² = 4, x = ±2', kz:'2x² = 8, x² = 4, x = ±2', en:'2x² = 8, x² = 4, x = ±2'} },
+    { q:{ru:'Чему равен sin(30°)?', kz:'sin(30°) неге тең?', en:'What is sin(30°)?'}, opts:[{ru:'√3/2',kz:'√3/2',en:'√3/2'},{ru:'1/2',kz:'1/2',en:'1/2'},{ru:'√2/2',kz:'√2/2',en:'√2/2'},{ru:'1',kz:'1',en:'1'}], ans:1, exp:{ru:'sin(30°) = 1/2', kz:'sin(30°) = 1/2', en:'sin(30°) = 1/2'} },
+    { q:{ru:'Производная функции f(x) = x³ равна:', kz:'f(x) = x³ функциясының туындысы:', en:'The derivative of the function f(x) = x³ is:'}, opts:[{ru:'3x',kz:'3x',en:'3x'},{ru:'x²',kz:'x²',en:'x²'},{ru:'3x²',kz:'3x²',en:'3x²'},{ru:'2x²',kz:'2x²',en:'2x²'}], ans:2, exp:{ru:'(x³)\' = 3x²', kz:'(x³)\' = 3x²', en:'(x³)\' = 3x²'} },
+    { q:{ru:'Вычислите: ∫x² dx', kz:'Есептеңіз: ∫x² dx', en:'Calculate: ∫x² dx'}, opts:[{ru:'x³',kz:'x³',en:'x³'},{ru:'x³/3 + C',kz:'x³/3 + C',en:'x³/3 + C'},{ru:'2x + C',kz:'2x + C',en:'2x + C'},{ru:'3x² + C',kz:'3x² + C',en:'3x² + C'}], ans:1, exp:{ru:'∫x² dx = x³/3 + C', kz:'∫x² dx = x³/3 + C', en:'∫x² dx = x³/3 + C'} },
+    { q:{ru:'Найдите площадь круга с радиусом 5', kz:'Радиусы 5 болатын шеңбердің ауданын табыңыз', en:'Find the area of a circle with radius 5'}, opts:[{ru:'10π',kz:'10π',en:'10π'},{ru:'15π',kz:'15π',en:'15π'},{ru:'25π',kz:'25π',en:'25π'},{ru:'50π',kz:'50π',en:'50π'}], ans:2, exp:{ru:'S = πr² = 25π', kz:'S = πr² = 25π', en:'S = πr² = 25π'} },
+    { q:{ru:'Сумма углов треугольника равна:', kz:'Үшбұрыш бұрыштарының қосындысы:', en:'The sum of the angles of a triangle is:'}, opts:[{ru:'90°',kz:'90°',en:'90°'},{ru:'180°',kz:'180°',en:'180°'},{ru:'270°',kz:'270°',en:'270°'},{ru:'360°',kz:'360°',en:'360°'}], ans:1, exp:{ru:'Сумма углов = 180°', kz:'Бұрыштар қосындысы = 180°', en:'Sum of angles = 180°'} },
+    { q:{ru:'Решите неравенство: x² - 4 > 0', kz:'Теңсіздікті шешіңіз: x² - 4 > 0', en:'Solve the inequality: x² - 4 > 0'}, opts:[{ru:'x > 2',kz:'x > 2',en:'x > 2'},{ru:'|x| < 2',kz:'|x| < 2',en:'|x| < 2'},{ru:'|x| > 2',kz:'|x| > 2',en:'|x| > 2'},{ru:'x < -2',kz:'x < -2',en:'x < -2'}], ans:2, exp:{ru:'|x| > 2', kz:'|x| > 2', en:'|x| > 2'} },
+    { q:{ru:'Найдите cos(60°)', kz:'cos(60°) табыңыз', en:'Find cos(60°)'}, opts:[{ru:'1/2',kz:'1/2',en:'1/2'},{ru:'√3/2',kz:'√3/2',en:'√3/2'},{ru:'√2/2',kz:'√2/2',en:'√2/2'},{ru:'1',kz:'1',en:'1'}], ans:0, exp:{ru:'cos(60°) = 1/2', kz:'cos(60°) = 1/2', en:'cos(60°) = 1/2'} },
+    { q:{ru:'Решите уравнение: 3x + 7 = 22', kz:'Теңдеуді шешіңіз: 3x + 7 = 22', en:'Solve the equation: 3x + 7 = 22'}, opts:[{ru:'3',kz:'3',en:'3'},{ru:'4',kz:'4',en:'4'},{ru:'5',kz:'5',en:'5'},{ru:'6',kz:'6',en:'6'}], ans:2, exp:{ru:'3x = 15, x = 5', kz:'3x = 15, x = 5', en:'3x = 15, x = 5'} },
+    { q:{ru:'Найдите производную функции f(x) = sin(x)', kz:'f(x) = sin(x) функциясының туындысын табыңыз', en:'Find the derivative of f(x) = sin(x)'}, opts:[{ru:'cos(x)',kz:'cos(x)',en:'cos(x)'},{ru:'-cos(x)',kz:'-cos(x)',en:'-cos(x)'},{ru:'sin(x)',kz:'sin(x)',en:'sin(x)'},{ru:'-sin(x)',kz:'-sin(x)',en:'-sin(x)'}], ans:0, exp:{ru:'(sin x)\' = cos x', kz:'(sin x)\' = cos x', en:'(sin x)\' = cos x'} },
+    { q:{ru:'Чему равно значение выражения 5! (факториал 5)?', kz:'5! (5 факториал) өрнегінің мәні неге тең?', en:'What is the value of 5! (factorial of 5)?'}, opts:[{ru:'60',kz:'60',en:'60'},{ru:'100',kz:'100',en:'100'},{ru:'120',kz:'120',en:'120'},{ru:'150',kz:'150',en:'150'}], ans:2, exp:{ru:'5! = 5×4×3×2×1 = 120', kz:'5! = 5×4×3×2×1 = 120', en:'5! = 5×4×3×2×1 = 120'} },
+    { q:{ru:'Решите систему: x + y = 10, x - y = 4', kz:'Жүйені шешіңіз: x + y = 10, x - y = 4', en:'Solve the system: x + y = 10, x - y = 4'}, opts:[{ru:'x=7,y=3',kz:'x=7,y=3',en:'x=7,y=3'},{ru:'x=6,y=4',kz:'x=6,y=4',en:'x=6,y=4'},{ru:'x=8,y=2',kz:'x=8,y=2',en:'x=8,y=2'},{ru:'x=5,y=5',kz:'x=5,y=5',en:'x=5,y=5'}], ans:0, exp:{ru:'Сложим уравнения: 2x=14, x=7, y=3', kz:'Теңдеулерді қосамыз: 2x=14, x=7, y=3', en:'Add equations: 2x=14, x=7, y=3'} },
+    { q:{ru:'Найдите значение выражения √144', kz:'√144 өрнегінің мәнін табыңыз', en:'Find the value of √144'}, opts:[{ru:'10',kz:'10',en:'10'},{ru:'11',kz:'11',en:'11'},{ru:'12',kz:'12',en:'12'},{ru:'13',kz:'13',en:'13'}], ans:2, exp:{ru:'12² = 144, √144 = 12', kz:'12² = 144, √144 = 12', en:'12² = 144, √144 = 12'} },
+    { q:{ru:'Сколько градусов в прямом угле?', kz:'Тік бұрыш неше градус?', en:'How many degrees in a right angle?'}, opts:[{ru:'45°',kz:'45°',en:'45°'},{ru:'60°',kz:'60°',en:'60°'},{ru:'90°',kz:'90°',en:'90°'},{ru:'180°',kz:'180°',en:'180°'}], ans:2, exp:{ru:'Прямой угол = 90°', kz:'Тік бұрыш = 90°', en:'Right angle = 90°'} },
+    { q:{ru:'log₃(27) = ?', kz:'log₃(27) = ?', en:'log₃(27) = ?'}, opts:[{ru:'1',kz:'1',en:'1'},{ru:'2',kz:'2',en:'2'},{ru:'3',kz:'3',en:'3'},{ru:'9',kz:'9',en:'9'}], ans:2, exp:{ru:'3³ = 27, log₃(27) = 3', kz:'3³ = 27, log₃(27) = 3', en:'3³ = 27, log₃(27) = 3'} },
+    { q:{ru:'√25 = ?', kz:'√25 = ?', en:'√25 = ?'}, opts:[{ru:'5',kz:'5',en:'5'},{ru:'25',kz:'25',en:'25'},{ru:'50',kz:'50',en:'50'},{ru:'625',kz:'625',en:'625'}], ans:0, exp:{ru:'5² = 25, √25 = 5', kz:'5² = 25, √25 = 5', en:'5² = 25, √25 = 5'} },
+    { q:{ru:'3² + 4² = ?', kz:'3² + 4² = ?', en:'3² + 4² = ?'}, opts:[{ru:'7',kz:'7',en:'7'},{ru:'12',kz:'12',en:'12'},{ru:'19',kz:'19',en:'19'},{ru:'25',kz:'25',en:'25'}], ans:3, exp:{ru:'9 + 16 = 25', kz:'9 + 16 = 25', en:'9 + 16 = 25'} },
+    { q:{ru:'2⁵ = ?', kz:'2⁵ = ?', en:'2⁵ = ?'}, opts:[{ru:'10',kz:'10',en:'10'},{ru:'16',kz:'16',en:'16'},{ru:'32',kz:'32',en:'32'},{ru:'64',kz:'64',en:'64'}], ans:2, exp:{ru:'2·2·2·2·2 = 32', kz:'2·2·2·2·2 = 32', en:'2·2·2·2·2 = 32'} },
+    { q:{ru:'Периметр квадрата a=7: ?', kz:'a=7 болатын квадраттың периметрі: ?', en:'Perimeter of square a=7: ?'}, opts:[{ru:'14',kz:'14',en:'14'},{ru:'21',kz:'21',en:'21'},{ru:'28',kz:'28',en:'28'},{ru:'49',kz:'49',en:'49'}], ans:2, exp:{ru:'P = 4a = 28', kz:'P = 4a = 28', en:'P = 4a = 28'} },
+    { q:{ru:'x - 10 = -5, x = ?', kz:'x - 10 = -5, x = ?', en:'x - 10 = -5, x = ?'}, opts:[{ru:'5',kz:'5',en:'5'},{ru:'-15',kz:'-15',en:'-15'},{ru:'15',kz:'15',en:'15'},{ru:'-5',kz:'-5',en:'-5'}], ans:0, exp:{ru:'x = -5 + 10 = 5', kz:'x = -5 + 10 = 5', en:'x = -5 + 10 = 5'} },
+    { q:{ru:'(2+3)² = ?', kz:'(2+3)² = ?', en:'(2+3)² = ?'}, opts:[{ru:'10',kz:'10',en:'10'},{ru:'13',kz:'13',en:'13'},{ru:'25',kz:'25',en:'25'},{ru:'100',kz:'100',en:'100'}], ans:2, exp:{ru:'5² = 25', kz:'5² = 25', en:'5² = 25'} },
+    { q:{ru:'(a+b)(a-b) = ?', kz:'(a+b)(a-b) = ?', en:'(a+b)(a-b) = ?'}, opts:[{ru:'a² - b²',kz:'a² - b²',en:'a² - b²'},{ru:'a² + b²',kz:'a² + b²',en:'a² + b²'},{ru:'2ab',kz:'2ab',en:'2ab'},{ru:'a² - 2ab + b²',kz:'a² - 2ab + b²',en:'a² - 2ab + b²'}], ans:0, exp:{ru:'Разность квадратов', kz:'Квадраттар айырымы', en:'Difference of squares'} },
+    { q:{ru:'x² + 4x + 4 = (?)²', kz:'x² + 4x + 4 = (?)²', en:'x² + 4x + 4 = (?)²'}, opts:[{ru:'(x+2)',kz:'(x+2)',en:'(x+2)'},{ru:'(x+4)',kz:'(x+4)',en:'(x+4)'},{ru:'(x-2)',kz:'(x-2)',en:'(x-2)'},{ru:'(2x+1)',kz:'(2x+1)',en:'(2x+1)'}], ans:0, exp:{ru:'Полный квадрат: (x+2)²', kz:'Толық квадрат: (x+2)²', en:'Perfect square: (x+2)²'} },
+    { q:{ru:'|-5| = ?', kz:'|-5| = ?', en:'|-5| = ?'}, opts:[{ru:'-5',kz:'-5',en:'-5'},{ru:'5',kz:'5',en:'5'},{ru:'0',kz:'0',en:'0'},{ru:'10',kz:'10',en:'10'}], ans:1, exp:{ru:'Модуль отрицательного числа положителен', kz:'Теріс сандың модулі оң', en:'Absolute value is positive'} },
+    { q:{ru:'Среднее 2, 4, 6 = ?', kz:'2, 4, 6 орташасы = ?', en:'Average of 2, 4, 6 = ?'}, opts:[{ru:'2',kz:'2',en:'2'},{ru:'4',kz:'4',en:'4'},{ru:'6',kz:'6',en:'6'},{ru:'8',kz:'8',en:'8'}], ans:1, exp:{ru:'(2+4+6)/3 = 4', kz:'(2+4+6)/3 = 4', en:'(2+4+6)/3 = 4'} },
+    { q:{ru:'20% от 50 = ?', kz:'50-тің 20% = ?', en:'20% of 50 = ?'}, opts:[{ru:'5',kz:'5',en:'5'},{ru:'10',kz:'10',en:'10'},{ru:'15',kz:'15',en:'15'},{ru:'20',kz:'20',en:'20'}], ans:1, exp:{ru:'0.2 × 50 = 10', kz:'0.2 × 50 = 10', en:'0.2 × 50 = 10'} },
+    { q:{ru:'Мода(5,5,3,3,3) = ?', kz:'Мода(5,5,3,3,3) = ?', en:'Mode(5,5,3,3,3) = ?'}, opts:[{ru:'3',kz:'3',en:'3'},{ru:'4',kz:'4',en:'4'},{ru:'5',kz:'5',en:'5'},{ru:'8',kz:'8',en:'8'}], ans:0, exp:{ru:'3 появляется 3 раза - самое частое', kz:'3 3 рет пайда болады - ең көп рет', en:'3 appears 3 times - most frequent'} },
+    { q:{ru:'Медиана(1,3,5) = ?', kz:'Медиана(1,3,5) = ?', en:'Median(1,3,5) = ?'}, opts:[{ru:'1',kz:'1',en:'1'},{ru:'3',kz:'3',en:'3'},{ru:'5',kz:'5',en:'5'},{ru:'9',kz:'9',en:'9'}], ans:1, exp:{ru:'Средний элемент = 3', kz:'Ортаңғы элемент = 3', en:'Middle element = 3'} },
+    { q:{ru:'C(5,2) = ?', kz:'C(5,2) = ?', en:'C(5,2) = ?'}, opts:[{ru:'5',kz:'5',en:'5'},{ru:'10',kz:'10',en:'10'},{ru:'15',kz:'15',en:'15'},{ru:'20',kz:'20',en:'20'}], ans:1, exp:{ru:'C(5,2) = 5!/(2!3!) = 10', kz:'C(5,2) = 5!/(2!3!) = 10', en:'C(5,2) = 5!/(2!3!) = 10'} },
+    { q:{ru:'P(5,2) = ?', kz:'P(5,2) = ?', en:'P(5,2) = ?'}, opts:[{ru:'10',kz:'10',en:'10'},{ru:'15',kz:'15',en:'15'},{ru:'20',kz:'20',en:'20'},{ru:'25',kz:'25',en:'25'}], ans:2, exp:{ru:'P(5,2) = 5·4 = 20', kz:'P(5,2) = 5·4 = 20', en:'P(5,2) = 5·4 = 20'} },
+    { q:{ru:'(1/2)⁻¹ = ?', kz:'(1/2)⁻¹ = ?', en:'(1/2)⁻¹ = ?'}, opts:[{ru:'1/2',kz:'1/2',en:'1/2'},{ru:'2',kz:'2',en:'2'},{ru:'-2',kz:'-2',en:'-2'},{ru:'1/4',kz:'1/4',en:'1/4'}], ans:1, exp:{ru:'Отрицательная степень = 1/основание', kz:'Теріс дәреже = 1/негіз', en:'Negative power = 1/base'} },
+    { q:{ru:'∛8 = ?', kz:'∛8 = ?', en:'∛8 = ?'}, opts:[{ru:'2',kz:'2',en:'2'},{ru:'3',kz:'3',en:'3'},{ru:'4',kz:'4',en:'4'},{ru:'8',kz:'8',en:'8'}], ans:0, exp:{ru:'2³ = 8, ∛8 = 2', kz:'2³ = 8, ∛8 = 2', en:'2³ = 8, ∛8 = 2'} },
+    { q:{ru:'log₁₀(100) = ?', kz:'log₁₀(100) = ?', en:'log₁₀(100) = ?'}, opts:[{ru:'1',kz:'1',en:'1'},{ru:'2',kz:'2',en:'2'},{ru:'10',kz:'10',en:'10'},{ru:'100',kz:'100',en:'100'}], ans:1, exp:{ru:'10² = 100, log₁₀(100) = 2', kz:'10² = 100, log₁₀(100) = 2', en:'10² = 100, log₁₀(100) = 2'} },
+    { q:{ru:'sin(π/2) = ?', kz:'sin(π/2) = ?', en:'sin(π/2) = ?'}, opts:[{ru:'0',kz:'0',en:'0'},{ru:'1',kz:'1',en:'1'},{ru:'-1',kz:'-1',en:'-1'},{ru:'1/2',kz:'1/2',en:'1/2'}], ans:1, exp:{ru:'sin(90°) = 1', kz:'sin(90°) = 1', en:'sin(90°) = 1'} },
+    { q:{ru:'cos(π) = ?', kz:'cos(π) = ?', en:'cos(π) = ?'}, opts:[{ru:'0',kz:'0',en:'0'},{ru:'1',kz:'1',en:'1'},{ru:'-1',kz:'-1',en:'-1'},{ru:'π',kz:'π',en:'π'}], ans:2, exp:{ru:'cos(180°) = -1', kz:'cos(180°) = -1', en:'cos(180°) = -1'} },
+    { q:{ru:'tan(π/4) = ?', kz:'tan(π/4) = ?', en:'tan(π/4) = ?'}, opts:[{ru:'0',kz:'0',en:'0'},{ru:'1',kz:'1',en:'1'},{ru:'√3',kz:'√3',en:'√3'},{ru:'-1',kz:'-1',en:'-1'}], ans:1, exp:{ru:'tan(45°) = 1', kz:'tan(45°) = 1', en:'tan(45°) = 1'} },
+    { q:{ru:'sin²(x) + cos²(x) = ?', kz:'sin²(x) + cos²(x) = ?', en:'sin²(x) + cos²(x) = ?'}, opts:[{ru:'0',kz:'0',en:'0'},{ru:'1',kz:'1',en:'1'},{ru:'π',kz:'π',en:'π'},{ru:'2',kz:'2',en:'2'}], ans:1, exp:{ru:'Основное тригонометрическое тождество', kz:'Негізгі тригонометриялық сәйкестік', en:'Fundamental trigonometric identity'} },
+    { q:{ru:'Объем куба a=3: ?', kz:'a=3 болатын кубтың көлемі: ?', en:'Volume of cube a=3: ?'}, opts:[{ru:'9',kz:'9',en:'9'},{ru:'18',kz:'18',en:'18'},{ru:'27',kz:'27',en:'27'},{ru:'81',kz:'81',en:'81'}], ans:2, exp:{ru:'V = a³ = 27', kz:'V = a³ = 27', en:'V = a³ = 27'} },
+    { q:{ru:'6x - 14 = 10, x = ?', kz:'6x - 14 = 10, x = ?', en:'6x - 14 = 10, x = ?'}, opts:[{ru:'2',kz:'2',en:'2'},{ru:'3',kz:'3',en:'3'},{ru:'4',kz:'4',en:'4'},{ru:'5',kz:'5',en:'5'}], ans:3, exp:{ru:'6x = 24, x = 4', kz:'6x = 24, x = 4', en:'6x = 24, x = 4'} },
+    { q:{ru:'Мультипликант 7: ?', kz:'7-ге еселік: ?', en:'Multiple of 7: ?'}, opts:[{ru:'23',kz:'23',en:'23'},{ru:'35',kz:'35',en:'35'},{ru:'40',kz:'40',en:'40'},{ru:'43',kz:'43',en:'43'}], ans:1, exp:{ru:'7·5 = 35', kz:'7·5 = 35', en:'7·5 = 35'} },
+    { q:{ru:'НОД(24,36) = ?', kz:'ЕӨББ(24,36) = ?', en:'GCD(24,36) = ?'}, opts:[{ru:'6',kz:'6',en:'6'},{ru:'8',kz:'8',en:'8'},{ru:'12',kz:'12',en:'12'},{ru:'24',kz:'24',en:'24'}], ans:2, exp:{ru:'Наибольший общий делитель', kz:'Ең үлкен ортақ бөлгіш', en:'Greatest common divisor'} },
+    { q:{ru:'НОК(4,6) = ?', kz:'ЕҚБЕ(4,6) = ?', en:'LCM(4,6) = ?'}, opts:[{ru:'12',kz:'12',en:'12'},{ru:'24',kz:'24',en:'24'},{ru:'6',kz:'6',en:'6'},{ru:'8',kz:'8',en:'8'}], ans:0, exp:{ru:'Наименьшее общее кратное', kz:'Ең кіші ортақ еселік', en:'Least common multiple'} },
+    { q:{ru:'0⁰ = ?', kz:'0⁰ = ?', en:'0⁰ = ?'}, opts:[{ru:'0',kz:'0',en:'0'},{ru:'1',kz:'1',en:'1'},{ru:'Неопределено',kz:'Анықталмаған',en:'Undefined'},{ru:'∞',kz:'∞',en:'∞'}], ans:2, exp:{ru:'Математически неопределено', kz:'Математикалық түрде анықталмаған', en:'Mathematically undefined'} },
+    { q:{ru:'1/0 = ?', kz:'1/0 = ?', en:'1/0 = ?'}, opts:[{ru:'0',kz:'0',en:'0'},{ru:'1',kz:'1',en:'1'},{ru:'∞',kz:'∞',en:'∞'},{ru:'Неопределено',kz:'Анықталмаған',en:'Undefined'}], ans:3, exp:{ru:'Деление на ноль невозможно', kz:'Нөлге бөлу мүмкін емес', en:'Division by zero is undefined'} },
+    { q:{ru:'3x² + 2x - 1 = 0, дискриминант:', kz:'3x² + 2x - 1 = 0, дискриминант:', en:'3x² + 2x - 1 = 0, discriminant:'}, opts:[{ru:'0',kz:'0',en:'0'},{ru:'4',kz:'4',en:'4'},{ru:'16',kz:'16',en:'16'},{ru:'25',kz:'25',en:'25'}], ans:2, exp:{ru:'D = b² - 4ac = 4 + 12 = 16', kz:'D = b² - 4ac = 4 + 12 = 16', en:'D = b² - 4ac = 4 + 12 = 16'} },
+    { q:{ru:'Вероятность выпадения орла: ?', kz:'Төреңге құлау ықтималдығы: ?', en:'Probability of heads: ?'}, opts:[{ru:'0',kz:'0',en:'0'},{ru:'0.5',kz:'0.5',en:'0.5'},{ru:'1',kz:'1',en:'1'},{ru:'0.25',kz:'0.25',en:'0.25'}], ans:1, exp:{ru:'При честной монете P = 1/2 = 0.5', kz:'Ептік монета P = 1/2 = 0.5', en:'For fair coin P = 1/2 = 0.5'} },
+    { q:{ru:'-3-(-5) = ?', kz:'-3-(-5) = ?', en:'-3-(-5) = ?'}, opts:[{ru:'-8',kz:'-8',en:'-8'},{ru:'-2',kz:'-2',en:'-2'},{ru:'2',kz:'2',en:'2'},{ru:'8',kz:'8',en:'8'}], ans:2, exp:{ru:'-3 + 5 = 2', kz:'-3 + 5 = 2', en:'-3 + 5 = 2'} },
+    { q:{ru:'7 - 10 = ?', kz:'7 - 10 = ?', en:'7 - 10 = ?'}, opts:[{ru:'3',kz:'3',en:'3'},{ru:'-3',kz:'-3',en:'-3'},{ru:'17',kz:'17',en:'17'},{ru:'-17',kz:'-17',en:'-17'}], ans:1, exp:{ru:'7 - 10 = -3', kz:'7 - 10 = -3', en:'7 - 10 = -3'} },
+    { q:{ru:'12 ÷ (-3) = ?', kz:'12 ÷ (-3) = ?', en:'12 ÷ (-3) = ?'}, opts:[{ru:'4',kz:'4',en:'4'},{ru:'-4',kz:'-4',en:'-4'},{ru:'9',kz:'9',en:'9'},{ru:'-9',kz:'-9',en:'-9'}], ans:1, exp:{ru:'12 / (-3) = -4', kz:'12 / (-3) = -4', en:'12 / (-3) = -4'} },
+    { q:{ru:'(-2)³ = ?', kz:'(-2)³ = ?', en:'(-2)³ = ?'}, opts:[{ru:'-8',kz:'-8',en:'-8'},{ru:'8',kz:'8',en:'8'},{ru:'-6',kz:'-6',en:'-6'},{ru:'6',kz:'6',en:'6'}], ans:0, exp:{ru:'(-2)·(-2)·(-2) = -8', kz:'(-2)·(-2)·(-2) = -8', en:'(-2)·(-2)·(-2) = -8'} }
+  ],
+  history: [
+    { q:{ru:'В каком году была принята Конституция Республики Казахстан?', kz:'Қазақстан Республикасының Конституциясы қай жылы қабылданды?', en:'In what year was the Constitution of the Republic of Kazakhstan adopted?'}, opts:[{ru:'1991',kz:'1991',en:'1991'},{ru:'1992',kz:'1992',en:'1992'},{ru:'1993',kz:'1993',en:'1993'},{ru:'1995',kz:'1995',en:'1995'}], ans:3, exp:{ru:'30 августа 1995 года', kz:'1995 жылғы 30 тамыз', en:'August 30, 1995'} },
+    { q:{ru:'Кто был первым президентом Казахстана?', kz:'Қазақстанның бірінші президенті кім болды?', en:'Who was the first president of Kazakhstan?'}, opts:[{ru:'Касым-Жомарт Токаев',kz:'Қасым-Жомарт Тоқаев',en:'Kassym-Jomart Tokayev'},{ru:'Нурсултан Назарбаев',kz:'Нұрсұлтан Назарбаев',en:'Nursultan Nazarbayev'},{ru:'Динмухамед Кунаев',kz:'Дінмұхамед Қонаев',en:'Dinmukhamed Kunaev'},{ru:'Жамбыл Жабаев',kz:'Жамбыл Жабаев',en:'Zhambyl Zhabayev'}], ans:1, exp:{ru:'1991-2019 гг.', kz:'1991-2019 жж.', en:'1991-2019'} },
+    { q:{ru:'Столица Казахстана с 1997 года:', kz:'1997 жылдан бастап Қазақстанның астанасы:', en:'The capital of Kazakhstan since 1997:'}, opts:[{ru:'Алматы',kz:'Алматы',en:'Almaty'},{ru:'Шымкент',kz:'Шымкент',en:'Shymkent'},{ru:'Астана',kz:'Астана',en:'Astana'},{ru:'Семей',kz:'Семей',en:'Semey'}], ans:2, exp:{ru:'Теперь Мрапа', kz:'Қазір Мрапа', en:'Now Mrapа'} },
+    { q:{ru:'Казахстан обрел независимость в:', kz:'Қазақстан тәуелсіздік алды:', en:'Kazakhstan gained independence in:'}, opts:[{ru:'1990',kz:'1990',en:'1990'},{ru:'1991',kz:'1991',en:'1991'},{ru:'1992',kz:'1992',en:'1992'},{ru:'1993',kz:'1993',en:'1993'}], ans:1, exp:{ru:'16 декабря 1991', kz:'1991 жылғы 16 желтоқсан', en:'December 16, 1991'} },
+    { q:{ru:'Кто основал Казахское ханство?', kz:'Қазақ хандығын кім құрды?', en:'Who founded the Kazakh Khanate?'}, opts:[{ru:'Абылай хан',kz:'Абылай хан',en:'Abylai Khan'},{ru:'Керей и Жанибек',kz:'Керей мен Жәнібек',en:'Kerei and Zhanibek'},{ru:'Касым хан',kz:'Қасым хан',en:'Kasym Khan'},{ru:'Есим хан',kz:'Есім хан',en:'Esim Khan'}], ans:1, exp:{ru:'1465 год', kz:'1465 жыл', en:'1465'} },
+    { q:{ru:'Какое событие произошло в 1916 году?', kz:'1916 жылы қандай оқиға болды?', en:'What event happened in 1916?'}, opts:[{ru:'Революция',kz:'Революция',en:'Revolution'},{ru:'Восстание',kz:'Көтеріліс',en:'Uprising'},{ru:'Договор',kz:'Келісім',en:'Treaty'},{ru:'Реформа',kz:'Реформа',en:'Reform'}], ans:1, exp:{ru:'Национально-освободительное восстание', kz:'Ұлт-азаттық көтеріліс', en:'National liberation uprising'} },
+    { q:{ru:'Декларация суверенности принята:', kz:'Егемендік декларациясы қашан:', en:'Declaration of Sovereignty adopted:'}, opts:[{ru:'1989',kz:'1989',en:'1989'},{ru:'1990',kz:'1990',en:'1990'},{ru:'1991',kz:'1991',en:'1991'},{ru:'1992',kz:'1992',en:'1992'}], ans:1, exp:{ru:'25 октября 1990', kz:'1990 жылғы 25 қазан', en:'October 25, 1990'} },
+    { q:{ru:'ВОВ продолжалась:', kz:'Құн соғысы ұзақты:', en:'WWII lasted:'}, opts:[{ru:'1939-1945',kz:'1939-1945',en:'1939-1945'},{ru:'1941-1945',kz:'1941-1945',en:'1941-1945'},{ru:'1941-1944',kz:'1941-1944',en:'1941-1944'},{ru:'1940-1945',kz:'1940-1945',en:'1940-1945'}], ans:1, exp:{ru:'4 года', kz:'4 жыл', en:'4 years'} },
+    { q:{ru:'Золотая Орда основана:', kz:'Алтын Орда құрылды:', en:'Golden Horde founded:'}, opts:[{ru:'1200',kz:'1200',en:'1200'},{ru:'1236',kz:'1236',en:'1236'},{ru:'1260',kz:'1260',en:'1260'},{ru:'1300',kz:'1300',en:'1300'}], ans:1, exp:{ru:'Батуканом', kz:'Батуканмен', en:'By Batu Khan'} },
+    { q:{ru:'Восстание Сырыма Датулы:', kz:'Сырым Датовтың көтеріліс', en:'Syryma Datulin uprising'}, opts:[{ru:'1770-1773',kz:'1770-1773',en:'1770-1773'},{ru:'1780-1783',kz:'1780-1783',en:'1780-1783'},{ru:'1750-1753',kz:'1750-1753',en:'1750-1753'},{ru:'1760-1763',kz:'1760-1763',en:'1760-1763'}], ans:0, exp:{ru:'XVIII век', kz:'XVIII ғ.', en:'18th century'} },
+    { q:{ru:'Восстание Е. Пугачева:', kz:'Е.Пугачев көтеріліс', en:'E.Pugachev uprising'}, opts:[{ru:'1773-1775',kz:'1773-1775',en:'1773-1775'},{ru:'1780-1782',kz:'1780-1782',en:'1780-1782'},{ru:'1760-1762',kz:'1760-1762',en:'1760-1762'},{ru:'1790-1792',kz:'1790-1792',en:'1790-1792'}], ans:0, exp:{ru:'На Волге', kz:'Волга аймақында', en:'On Volga'} },
+    { q:{ru:'Абай Кунанбаев жил:', kz:'Абай Құнанбаев жылдары:', en:'Abai Kunanbayev years:'}, opts:[{ru:'1845-1904',kz:'1845-1904',en:'1845-1904'},{ru:'1846-1904',kz:'1846-1904',en:'1846-1904'},{ru:'1847-1905',kz:'1847-1905',en:'1847-1905'},{ru:'1844-1903',kz:'1844-1903',en:'1844-1903'}], ans:1, exp:{ru:'Казахский философ', kz:'Қазақ философы', en:'Kazakh philosopher'} },
+    { q:{ru:'Декабристы восстание:', kz:'Декабристер көтеріліс:', en:'Decembrist uprising:'}, opts:[{ru:'1825',kz:'1825',en:'1825'},{ru:'1826',kz:'1826',en:'1826'},{ru:'1824',kz:'1824',en:'1824'},{ru:'1827',kz:'1827',en:'1827'}], ans:0, exp:{ru:'На Сенатской площади', kz:'Сенат алаңында', en:'Senate Square'} },
+    { q:{ru:'Акмолинская область создана:', kz:'Ақмола облысы құрылды:', en:'Akmola region created:'}, opts:[{ru:'1960',kz:'1960',en:'1960'},{ru:'1965',kz:'1965',en:'1965'},{ru:'1970',kz:'1970',en:'1970'},{ru:'1992',kz:'1992',en:'1992'}], ans:3, exp:{ru:'Как область Акмолинская', kz:'Ақмола облысы ретінде', en:'As Akmola region'} },
+    { q:{ru:'Танев Керей и Жанибек:', kz:'Керей мен Жәнібек сұлтандар:', en:'Sultans Kerei and Zhanibek:'}, opts:[{ru:'XV век',kz:'XV ғ.',en:'15th century'},{ru:'XVI век',kz:'XVI ғ.',en:'16th century'},{ru:'XVII век',kz:'XVII ғ.',en:'17th century'},{ru:'XIV век',kz:'XIV ғ.',en:'14th century'}], ans:0, exp:{ru:'1465 год', kz:'1465 жыл', en:'1465'} },
+    { q:{ru:'Кокшетау основан:', kz:'Қоқшетау құрылды:', en:'Kokshetau founded:'}, opts:[{ru:'1824',kz:'1824',en:'1824'},{ru:'1825',kz:'1825',en:'1825'},{ru:'1826',kz:'1826',en:'1826'},{ru:'1827',kz:'1827',en:'1827'}], ans:1, exp:{ru:'Как военная крепость', kz:'Әскери бекеністі ретінде', en:'As military fortress'} },
+    { q:{ru:'Семей (Семипалатинск) основан:', kz:'Семей құрылды:', en:'Semey founded:'}, opts:[{ru:'1718',kz:'1718',en:'1718'},{ru:'1719',kz:'1719',en:'1719'},{ru:'1720',kz:'1720',en:'1720'},{ru:'1725',kz:'1725',en:'1725'}], ans:2, exp:{ru:'Крепость на реке Иртыш', kz:'Іртіш өзені бойында ықтыбақы', en:'Fortress on Irtysh'} },
+    { q:{ru:'Восстание Есима Батыра:', kz:'Есім батыр көтеріліс:', en:'Esim Batyr uprising:'}, opts:[{ru:'1650-1652',kz:'1650-1652',en:'1650-1652'},{ru:'1660-1662',kz:'1660-1662',en:'1660-1662'},{ru:'1670-1672',kz:'1670-1672',en:'1670-1672'},{ru:'1680-1682',kz:'1680-1682',en:'1680-1682'}], ans:0, exp:{ru:'XVII век', kz:'XVII ғ.', en:'17th century'} },
+    { q:{ru:'Восстание хана Едігея:', kz:'Хан Ойдігей көтеріліс:', en:'Khan Aidegei uprising:'}, opts:[{ru:'1405-1419',kz:'1405-1419',en:'1405-1419'},{ru:'1415-1419',kz:'1415-1419',en:'1415-1419'},{ru:'1400-1405',kz:'1400-1405',en:'1400-1405'},{ru:'1425-1429',kz:'1425-1429',en:'1425-1429'}], ans:0, exp:{ru:'Против Золотой Орды', kz:'Алтын Орда қарсы', en:'Against Golden Horde'} },
+    { q:{ru:'Век просвещения:', kz:'Ойдың ұшу ғасыры:', en:'Age of Enlightenment:'}, opts:[{ru:'XV',kz:'XV',en:'15th'},{ru:'XVI',kz:'XVI',en:'16th'},{ru:'XVII',kz:'XVII',en:'17th'},{ru:'XVIII',kz:'XVIII',en:'18th'}], ans:3, exp:{ru:'XVIII век', kz:'XVIII ғ.', en:'18th century'} },
+    { q:{ru:'Мой Назarbaev президент:', kz:'Назарбаев президент:', en:'Nazarbayev president:'}, opts:[{ru:'1991-2019',kz:'1991-2019',en:'1991-2019'},{ru:'1990-2018',kz:'1990-2018',en:'1990-2018'},{ru:'1992-2020',kz:'1992-2020',en:'1992-2020'},{ru:'1989-2017',kz:'1989-2017',en:'1989-2017'}], ans:0, exp:{ru:'29 лет', kz:'29 жыл', en:'29 years'} },
+    { q:{ru:'Касым-Жомарт Токаев:', kz:'Қасым-Жомарт Тоқаев:', en:'Kassym-Jomart Tokayev:'}, opts:[{ru:'Второй президент',kz:'Екінші президент',en:'Second president'},{ru:'Премьер-министр',kz:'Премьер-министр',en:'Prime Minister'},{ru:'Спикер',kz:'Спикер',en:'Speaker'},{ru:'Генсек',kz:'Генсек',en:'General Secretary'}], ans:0, exp:{ru:'С 2019 года', kz:'2019 жылдан бері', en:'Since 2019'} },
+    { q:{ru:'Манас эпос народа:', kz:'Манас эпосы:', en:'Manas epos:'}, opts:[{ru:'Казахов',kz:'Қазақтар',en:'Kazakhs'},{ru:'Киргизов',kz:'Қырғыздар',en:'Kyrgyz'},{ru:'Узбеков',kz:'Өзбектер',en:'Uzbeks'},{ru:'Татар',kz:'Татарлар',en:'Tatars'}], ans:1, exp:{ru:'Киргизский народный эпос', kz:'Қырғыз халық эпосы', en:'Kyrgyz folk epic'} },
+    { q:{ru:'Конфедерация труда:', kz:'Еңбек конфедерациясы:', en:'Labor confederation:'}, opts:[{ru:'1920',kz:'1920',en:'1920'},{ru:'1922',kz:'1922',en:'1922'},{ru:'1925',kz:'1925',en:'1925'},{ru:'1930',kz:'1930',en:'1930'}], ans:2, exp:{ru:'Создана в Казахстане', kz:'Қазақстанда құрылды', en:'Created in Kazakhstan'} },
+    { q:{ru:'Первая газета Казахстана:', kz:'Қазақстанның бірінші газеті:', en:'First newspaper of Kazakhstan:'}, opts:[{ru:'"Қазақ"',kz:'"Қазақ"',en:'"Kazakh"'},{ru:'"Степь"',kz:'"Дала"',en:'"Steppe"'},{ru:'"Правда"',kz:'"Правда"',en:'"Truth"'},{ru:'"Известия"',kz:'"Әзетте"',en:'"News"'}], ans:0, exp:{ru:'1913 год', kz:'1913 жыл', en:'1913'} },
+    { q:{ru:'Туркестан-Сибирская магистраль:', kz:'Түркістан-Сібір магистралі:', en:'Turkestan-Siberia railway:'}, opts:[{ru:'1930-1932',kz:'1930-1932',en:'1930-1932'},{ru:'1930-1931',kz:'1930-1931',en:'1930-1931'},{ru:'1929-1931',kz:'1929-1931',en:'1929-1931'},{ru:'1931-1933',kz:'1931-1933',en:'1931-1933'}], ans:2, exp:{ru:'Завершена', kz:'Аяқталды', en:'Completed'} },
+    { q:{ru:'Голод в Казахстане:', kz:'Қазақстанда ашаршылық:', en:'Famine in Kazakhstan:'}, opts:[{ru:'1920-1922',kz:'1920-1922',en:'1920-1922'},{ru:'1921-1923',kz:'1921-1923',en:'1921-1923'},{ru:'1930-1933',kz:'1930-1933',en:'1930-1933'},{ru:'1932-1934',kz:'1932-1934',en:'1932-1934'}], ans:3, exp:{ru:'Людей погибло много', kz:'Көп адам өлді', en:'Many died'} },
+    { q:{ru:'Освоение целины начало:', kz:'Целина ұрамасы басталды:', en:'Virgin lands program start:'}, opts:[{ru:'1952',kz:'1952',en:'1952'},{ru:'1954',kz:'1954',en:'1954'},{ru:'1956',kz:'1956',en:'1956'},{ru:'1958',kz:'1958',en:'1958'}], ans:1, exp:{ru:'Хрущев', kz:'Хрущев', en:'Khrushchev'} },
+    { q:{ru:'Семипалатинский ядерный полигон:', kz:'Семей ядролық полигоны:', en:'Semipalatinsk nuclear polygon:'}, opts:[{ru:'1949-1989',kz:'1949-1989',en:'1949-1989'},{ru:'1950-1991',kz:'1950-1991',en:'1950-1991'},{ru:'1948-1988',kz:'1948-1988',en:'1948-1988'},{ru:'1951-1992',kz:'1951-1992',en:'1951-1992'}], ans:0, exp:{ru:'456 ядерных взрывов', kz:'456 ядролық жарылыс', en:'456 nuclear explosions'} },
+    { q:{ru:'Неспокойное время (Time of Troubles):', kz:'Смута кезі:', en:'Time of Troubles:'}, opts:[{ru:'1598-1613',kz:'1598-1613',en:'1598-1613'},{ru:'1600-1615',kz:'1600-1615',en:'1600-1615'},{ru:'1597-1612',kz:'1597-1612',en:'1597-1612'},{ru:'1601-1614',kz:'1601-1614',en:'1601-1614'}], ans:0, exp:{ru:'Россия', kz:'Ресей', en:'Russia'} },
+    { q:{ru:'Батай (Батыс) хан:', kz:'Батай хан:', en:'Batu Khan:'}, opts:[{ru:'Внук Чингисхана',kz:'Шыңғыс-ханның немересі',en:'Grandson of Genghis'},{ru:'Сын Джучи',kz:'Жошы ұлы',en:'Son of Jochi'},{ru:'Правнук Чингиса',kz:'Шыңғыс баluz әлуелі',en:'Great-grandson'},{ru:'Брат Мөнке',kz:'Мөнке ағасы',en:'Brother of Möngke'}], ans:1, exp:{ru:'1236 год', kz:'1236 жыл', en:'1236'} },
+    { q:{ru:'Казахское восстание против империи:', kz:'Қазақтар империя қарсы көтеріліс:', en:'Kazakh uprising against empire:'}, opts:[{ru:'1868-1869',kz:'1868-1869',en:'1868-1869'},{ru:'1870-1871',kz:'1870-1871',en:'1870-1871'},{ru:'1872-1873',kz:'1872-1873',en:'1872-1873'},{ru:'1874-1875',kz:'1874-1875',en:'1874-1875'}], ans:0, exp:{ru:'Махамбета Утемиса', kz:'Махамбет Өтемісов', en:'Makhambet Utemisov'} },
+    { q:{ru:'Кульджа (Илийск) занял:', kz:'Құлжа (Іліске) алды:', en:'Kuldzha captured:'}, opts:[{ru:'1871',kz:'1871',en:'1871'},{ru:'1872',kz:'1872',en:'1872'},{ru:'1873',kz:'1873',en:'1873'},{ru:'1874',kz:'1874',en:'1874'}], ans:1, exp:{ru:'Русская империя', kz:'Ресей империясы', en:'Russian Empire'} },
+    { q:{ru:'Назарбаев до президентства:', kz:'Назарбаев президент алдында:', en:'Nazarbayev before presidency:'}, opts:[{ru:'Шахтер',kz:'Шахтер',en:'Miner'},{ru:'Партийный работник',kz:'Партиялық қызмет',en:'Party worker'},{ru:'Врач',kz:'Дәрігер',en:'Doctor'},{ru:'Учитель',kz:'Мұғалім',en:'Teacher'}], ans:1, exp:{ru:'В Темиртау', kz:'Теміртау қаласында', en:'In Temirtau'} },
+    { q:{ru:'Независимость провозглашена:', kz:'Тәуелсіздік жариялады:', en:'Independence proclaimed:'}, opts:[{ru:'16 декабря 1991',kz:'1991 жылғы 16 желтоқсан',en:'December 16, 1991'},{ru:'25 октября 1990',kz:'1990 жылғы 25 қазан',en:'October 25, 1990'},{ru:'25 декабря 1990',kz:'1990 жылғы 25 желтоқсан',en:'December 25, 1990'},{ru:'1 января 1992',kz:'1992 жылғы 1 қаңтар',en:'January 1, 1992'}], ans:0, exp:{ru:'День независимости', kz:'Тәуелсіздік күні', en:'Independence Day'} },
+    { q:{ru:'Культура степи:', kz:'Дала мәдениеті:', en:'Steppe culture:'}, opts:[{ru:'Земледельческая',kz:'Ауыл шарушылық',en:'Agricultural'},{ru:'Кочевническая',kz:'Көшпелі',en:'Nomadic'},{ru:'Морская',kz:'Теңіз',en:'Maritime'},{ru:'Городская',kz:'Қала',en:'Urban'}], ans:1, exp:{ru:'Казахское наследие', kz:'Қазақ мәдениеті', en:'Kazakh heritage'} }
+  ],
+  biology: [
+    { q:{ru:'Основная функция митохондрий:', kz:'Митохондриялардың негізгі функциясы:', en:'Main function of mitochondria:'}, opts:[{ru:'Синтез белков',kz:'Ақуыз синтезі',en:'Protein synthesis'},{ru:'Выработка энергии (АТФ)',kz:'Энергия өндіру (АТФ)',en:'Energy production (ATP)'},{ru:'Хранение ДНК',kz:'ДНК сақтау',en:'DNA storage'},{ru:'Фотосинтез',kz:'Фотосинтез',en:'Photosynthesis'}], ans:1, exp:{ru:'Энергетические станции клетки', kz:'Клеткасының энергетикалық станциялары', en:'Energy powerhouses'} },
+    { q:{ru:'Хромосомы в соматических клетках:', kz:'Соматикалық клеткадағы хромосомалар:', en:'Chromosomes in somatic cells:'}, opts:[{ru:'23',kz:'23',en:'23'},{ru:'46',kz:'46',en:'46'},{ru:'44',kz:'44',en:'44'},{ru:'48',kz:'48',en:'48'}], ans:1, exp:{ru:'23 пары', kz:'23 жұп', en:'23 pairs'} },
+    { q:{ru:'Процесс деления с двумя идентичными клетками:', kz:'Екі бірдей клетка пайда болу:', en:'Process creating two identical cells:'}, opts:[{ru:'Мейоз',kz:'Мейоз',en:'Meiosis'},{ru:'Митоз',kz:'Митоз',en:'Mitosis'},{ru:'Фотосинтез',kz:'Фотосинтез',en:'Photosynthesis'},{ru:'Биосинтез',kz:'Биосинтез',en:'Biosynthesis'}], ans:1, exp:{ru:'Соматические клетки', kz:'Соматикалық клеткалар', en:'Somatic cells'} },
+    { q:{ru:'Органоид фотосинтеза:', kz:'Фотосинтездің органоиды:', en:'Photosynthesis organelle:'}, opts:[{ru:'Митохондрия',kz:'Митохондрия',en:'Mitochondria'},{ru:'Ядро',kz:'Ядро',en:'Nucleus'},{ru:'Хлоропласт',kz:'Хлоропласт',en:'Chloroplast'},{ru:'Рибосома',kz:'Рибосома',en:'Ribosome'}], ans:2, exp:{ru:'Содержит хлорофилл', kz:'Хлорофилл парамасында', en:'Contains chlorophyll'} },
+    { q:{ru:'Носитель генетической информации:', kz:'Генетикалық ақпараттың тасымалдаушысы:', en:'Genetic information carrier:'}, opts:[{ru:'РНК',kz:'РНҚ',en:'RNA'},{ru:'Белок',kz:'Ақуыз',en:'Protein'},{ru:'ДНК',kz:'ДНҚ',en:'DNA'},{ru:'АТФ',kz:'АТФ',en:'ATP'}], ans:2, exp:{ru:'Дезоксирибонуклеиновая кислота', kz:'Дезоксирибонуклеин қышқылы', en:'Deoxyribonucleic acid'} },
+    { q:{ru:'Процесс получения энергии:', kz:'Энергия алу процесі:', en:'Energy production process:'}, opts:[{ru:'Дыхание',kz:'Тыныс алу',en:'Respiration'},{ru:'Фотосинтез',kz:'Фотосинтез',en:'Photosynthesis'},{ru:'Транспирация',kz:'Транспирация',en:'Transpiration'},{ru:'Диффузия',kz:'Диффузия',en:'Diffusion'}], ans:0, exp:{ru:'Клеточное дыхание', kz:'Клеткалық тыныс алу', en:'Cellular respiration'} },
+    { q:{ru:'Кровь - это:', kz:'Қан болып табылады:', en:'Blood is:'}, opts:[{ru:'Эпителиальная ткань',kz:'Эпителий ұлпа',en:'Epithelial tissue'},{ru:'Соединительная ткань',kz:'Байланыстырушы ұлпа',en:'Connective tissue'},{ru:'Мышечная ткань',kz:'Бұлшықет ұлпа',en:'Muscle tissue'},{ru:'Нервная ткань',kz:'Жүйке ұлпа',en:'Nervous tissue'}], ans:1, exp:{ru:'Жидкая ткань', kz:'Сұйық ұлпа', en:'Liquid tissue'} },
+    { q:{ru:'Кислород поступает через:', kz:'Оттегі келеді:', en:'Oxygen enters through:'}, opts:[{ru:'Пищевод',kz:'Ас өндіктің',en:'Esophagus'},{ru:'Кровь',kz:'Қан',en:'Blood'},{ru:'Лимфа',kz:'Лимфа',en:'Lymph'},{ru:'Слюна',kz:'Сілекей',en:'Saliva'}], ans:1, exp:{ru:'Красные кровяные тельца', kz:'Қызыл қан клеткалары', en:'Red blood cells'} },
+    { q:{ru:'Костей у взрослого человека:', kz:'Ересек адамда сүйектер:', en:'Adult human bones:'}, opts:[{ru:'186',kz:'186',en:'186'},{ru:'206',kz:'206',en:'206'},{ru:'226',kz:'226',en:'226'},{ru:'256',kz:'256',en:'256'}], ans:1, exp:{ru:'Срастаются с возрастом', kz:'Жасына байланысты біргейді', en:'Fuse with age'} },
+    { q:{ru:'Главный углевод:', kz:'Негізгі көглеводы:', en:'Main carbohydrate:'}, opts:[{ru:'Крахмал',kz:'Крахмал',en:'Starch'},{ru:'Глюкоза',kz:'Глюкоза',en:'Glucose'},{ru:'Сахароза',kz:'Сахароза',en:'Sucrose'},{ru:'Целлюлоза',kz:'Целлюлоза',en:'Cellulose'}], ans:1, exp:{ru:'Источник энергии', kz:'Энергия көзі', en:'Energy source'} },
+    { q:{ru:'Частота слуха:', kz:'Естілік жиілігі:', en:'Hearing frequency:'}, opts:[{ru:'10-100 Гц',kz:'10-100 Гц',en:'10-100 Hz'},{ru:'20-20000 Гц',kz:'20-20000 Гц',en:'20-20000 Hz'},{ru:'100-1000 Гц',kz:'100-1000 Гц',en:'100-1000 Hz'},{ru:'1000-10000 Гц',kz:'1000-10000 Гц',en:'1000-10000 Hz'}], ans:1, exp:{ru:'Диапазон звуков', kz:'Дыбыс диапазоны', en:'Sound range'} },
+    { q:{ru:'Нормальная температура:', kz:'Қалыпты температурасы:', en:'Normal body temperature:'}, opts:[{ru:'35°C',kz:'35°C',en:'35°C'},{ru:'36.6°C',kz:'36.6°C',en:'36.6°C'},{ru:'37.5°C',kz:'37.5°C',en:'37.5°C'},{ru:'38°C',kz:'38°C',en:'38°C'}], ans:1, exp:{ru:'Варьирует ±0.5°C', kz:'±0.5°C ауыспайды', en:'Varies ±0.5°C'} },
+    { q:{ru:'Цветок содержит:', kz:'Гүл құрамында:', en:'Flower contains:'}, opts:[{ru:'Семена',kz:'Ұрықтар',en:'Seeds'},{ru:'Органы размножения',kz:'Өндіру органдары',en:'Reproductive organs'},{ru:'Листья',kz:'Жапырақтар',en:'Leaves'},{ru:'Корни',kz:'Тамырлар',en:'Roots'}], ans:1, exp:{ru:'Пестик и тычинки', kz:'Сынамсыр және ергенсіндер', en:'Pistil and stamens'} },
+    { q:{ru:'Почти полностью состоит из воды:', kz:'Дерлік толықтай сүттен:', en:'Almost entirely water:'}, opts:[{ru:'Белое вещество',kz:'Ақ зат',en:'White matter'},{ru:'Медуза',kz:'Медуза',en:'Medusa'},{ru:'Кость',kz:'Сүйек',en:'Bone'},{ru:'Кожа',kz:'Тері',en:'Skin'}], ans:1, exp:{ru:'96% воды', kz:'96% су', en:'96% water'} },
+    { q:{ru:'Самый большой внутренний орган:', kz:'Ең ірі ішкі орган:', en:'Largest internal organ:'}, opts:[{ru:'Сердце',kz:'Жүрек',en:'Heart'},{ru:'Печень',kz:'Бауыры',en:'Liver'},{ru:'Легкие',kz:'Өкпе',en:'Lungs'},{ru:'Почки',kz:'Бүйрек',en:'Kidneys'}], ans:1, exp:{ru:'1.5 кг взрослого', kz:'1.5 кг ересек', en:'1.5 kg adult'} },
+    { q:{ru:'Скорость распространения импульса:', kz:'Импульстің таралу жылдамдығы:', en:'Nerve impulse speed:'}, opts:[{ru:'1 м/s',kz:'1 м/s',en:'1 m/s'},{ru:'10 м/s',kz:'10 м/s',en:'10 m/s'},{ru:'100 м/s',kz:'100 м/s',en:'100 m/s'},{ru:'0.1 м/s',kz:'0.1 м/s',en:'0.1 m/s'}], ans:1, exp:{ru:'Быстрая передача', kz:'Жылдам беру', en:'Fast transmission'} },
+    { q:{ru:'Гены расположены в:', kz:'Гендер орналасқан:', en:'Genes located in:'}, opts:[{ru:'Цитоплазме',kz:'Цитоплазмада',en:'Cytoplasm'},{ru:'Хромосомах',kz:'Хромосомаларда',en:'Chromosomes'},{ru:'Рибосомах',kz:'Рибосомаларда',en:'Ribosomes'},{ru:'Лизосомах',kz:'Лизосомаларда',en:'Lysosomes'}], ans:1, exp:{ru:'Линейная последовательность', kz:'Сызықты дәйектіліктері', en:'Linear sequences'} },
+    { q:{ru:'Синтез белков происходит в:', kz:'Ақуыз синтезі болады:', en:'Protein synthesis occurs in:'}, opts:[{ru:'Ядре',kz:'Ядроба',en:'Nucleus'},{ru:'Рибосомах',kz:'Рибосомаларда',en:'Ribosomes'},{ru:'Митохондриях',kz:'Митохондриялар',en:'Mitochondria'},{ru:'Хлоропластах',kz:'Хлоропластар',en:'Chloroplasts'}], ans:1, exp:{ru:'Синтез белков', kz:'Ақуыз синтезі', en:'Protein synthesis'} },
+    { q:{ru:'Биодиверсивность - это:', kz:'Биөлімділік - бұл:', en:'Biodiversity is:'}, opts:[{ru:'Разновидность растений',kz:'Өсімдік түрлерінің әртүрлілігі',en:'Plant variety'},{ru:'Совокупность всех живых организмов',kz:'Барлық тіршіліктің жиынтығы',en:'All living organisms'},{ru:'Видовое разнообразие',kz:'Түрлік әртүрлілік',en:'Species diversity'},{ru:'Генетическое разнообразие',kz:'Генетикалық әртүрлілік',en:'Genetic diversity'}], ans:1, exp:{ru:'Богатство жизни', kz:'Өмір байлығы', en:'Richness of life'} },
+    { q:{ru:'Процесс брожения это:', kz:'Ысқындыру процесі бұл:', en:'Fermentation process is:'}, opts:[{ru:'Аэробный',kz:'Аэробтық',en:'Aerobic'},{ru:'Анаэробный',kz:'Анаэробтық',en:'Anaerobic'},{ru:'Окисляющий',kz:'Оксидациялау',en:'Oxidizing'},{ru:'Восстанавливающий',kz:'Қалпына келтіру',en:'Reducing'}], ans:1, exp:{ru:'Без кислорода', kz:'Оттегісіз', en:'Without oxygen'} },
+    { q:{ru:'ДНК состоит из:', kz:'ДНҚ құралған:', en:'DNA consists of:'}, opts:[{ru:'Глицерина и жирных кислот',kz:'Глицерин және май қышқылдарының',en:'Glycerol and fatty acids'},{ru:'Азотистых оснований и сахара',kz:'Азоттану негіздері мен қанты',en:'Nitrogenous bases and sugar'},{ru:'Аминокислот',kz:'Аминокислот',en:'Amino acids'},{ru:'Векторов',kz:'Векторларының',en:'Vectors'}], ans:1, exp:{ru:'4 основания', kz:'4 негіз', en:'4 bases'} },
+    { q:{ru:'Фотосинтез происходит в:', kz:'Фотосинтез болады:', en:'Photosynthesis occurs in:'}, opts:[{ru:'Ядре',kz:'Ядроба',en:'Nucleus'},{ru:'Хлоропластах',kz:'Хлоропластарда',en:'Chloroplasts'},{ru:'Митохондриях',kz:'Митохондриялар',en:'Mitochondria'},{ru:'Цитоплазме',kz:'Цитоплазмада',en:'Cytoplasm'}], ans:1, exp:{ru:'Растительные клетки', kz:'Өсімдік клеткалары', en:'Plant cells'} },
+    { q:{ru:'Дыхание - это:', kz:'Тыныс алу - бұл:', en:'Breathing is:'}, opts:[{ru:'Механический процесс',kz:'Механикалық процесс',en:'Mechanical process'},{ru:'Метаболический процесс',kz:'Метаболикалық процесс',en:'Metabolic process'},{ru:'Психологический процесс',kz:'Психологиялық процесс',en:'Psychological'},{ru:'Химический процесс',kz:'Химиялық процесс',en:'Chemical process'}], ans:1, exp:{ru:'Газообмен и энергия', kz:'Газ алмасуы және энергия', en:'Gas exchange and energy'} },
+    { q:{ru:'Нервная система состоит из:', kz:'Жүйке жүйесі құралған:', en:'Nervous system consists of:'}, opts:[{ru:'Клеток и волокон',kz:'Клеткалар мен талшықтар',en:'Cells and fibers'},{ru:'Нейронов и других клеток',kz:'Нейрондар және басқа клеткалар',en:'Neurons and other cells'},{ru:'Органов',kz:'Органдар',en:'Organs'},{ru:'Молекул',kz:'Молекулалар',en:'Molecules'}], ans:1, exp:{ru:'Сложная система', kz:'Құрқынды жүйе', en:'Complex system'} },
+    { q:{ru:'Эволюция по Дарвину:', kz:'Дарвин бойынша эволюция:', en:'Darwin evolution theory:'}, opts:[{ru:'Искусственный отбор',kz:'Жасанды таңдау',en:'Artificial selection'},{ru:'Естественный отбор',kz:'Табиғи таңдау',en:'Natural selection'},{ru:'Половой отбор',kz:'Жіндік таңдау',en:'Sexual selection'},{ru:'Искусственное скрещивание',kz:'Жасанды аралық',en:'Artificial crossing'}], ans:1, exp:{ru:'Выживают сильнейшие', kz:'Ең күшті сақталады', en:'Survival of fittest'} },
+    { q:{ru:'Организм это:', kz:'Организм бұл:', en:'Organism is:'}, opts:[{ru:'Совокупность клеток',kz:'Клеткалар жиынтығы',en:'Collection of cells'},{ru:'Живая система',kz:'Тіршіліктің жүйесі',en:'Living system'},{ru:'Набор органов',kz:'Органдар жиынтығы',en:'Set of organs'},{ru:'Биологическое образование',kz:'Биологиялық құрылым',en:'Biological formation'}], ans:1, exp:{ru:'Функциональная единица', kz:'Функционалдық бірлік', en:'Functional unit'} },
+    { q:{ru:'Менделевские законы:', kz:'Мендель заңдары:', en:'Mendel laws:'}, opts:[{ru:'Наследования',kz:'Мирасқойлық',en:'Inheritance'},{ru:'Движения',kz:'Қозғалыс',en:'Motion'},{ru:'Энергии',kz:'Энергия',en:'Energy'},{ru:'Гравитации',kz:'Гравитация',en:'Gravity'}], ans:0, exp:{ru:'Генетика растений', kz:'Өсімдік генетикасы', en:'Plant genetics'} },
+    { q:{ru:'Вирусы состоят из:', kz:'Вирустар құралған:', en:'Viruses consist of:'}, opts:[{ru:'Только ДНК',kz:'Тек ДНҚ',en:'Only DNA'},{ru:'Белка и нуклеиновой кислоты',kz:'Ақуыз және нуклеин қышқылы',en:'Protein and nucleic acid'},{ru:'Липидов и углеводов',kz:'Липидтер мен құлпынайтындар',en:'Lipids and carbs'},{ru:'Только РНК',kz:'Тек РНҚ',en:'Only RNA'}], ans:1, exp:{ru:'Облик переменчив', kz:'Түрі өзгеше', en:'Form varies'} },
+    { q:{ru:'Экосистема содержит:', kz:'Экосистема құрамында:', en:'Ecosystem contains:'}, opts:[{ru:'Только растения',kz:'Тек өсімдік',en:'Only plants'},{ru:'Биотические и абиотические факторы',kz:'Биотикалық және абиотикалық факторлар',en:'Biotic and abiotic factors'},{ru:'Только животные',kz:'Тек жануарлар',en:'Only animals'},{ru:'Только человека',kz:'Тек адам',en:'Only human'}], ans:1, exp:{ru:'Живая и неживая природа', kz:'Тіршіліктінің және өлі табиғаты', en:'Living and non-living'} },
+    { q:{ru:'Клеточный цикл включает:', kz:'Клеткалық цикл басқарады:', en:'Cell cycle includes:'}, opts:[{ru:'Только деление',kz:'Тек бөлу',en:'Only division'},{ru:'Интерфазу и деление',kz:'Интерфаза мен бөлу',en:'Interphase and division'},{ru:'Интерфазу',kz:'Интерфаза',en:'Interphase'},{ru:'Только синтез',kz:'Тек синтез',en:'Only synthesis'}], ans:1, exp:{ru:'Основаные этапы', kz:'Негізгі сатылары', en:'Major stages'} },
+    { q:{ru:'Яйцеклетка имеет:', kz:'Өндіру құны бар:', en:'Egg cell has:'}, opts:[{ru:'Половину хромосом',kz:'Хромосомалардың жартысы',en:'Half chromosomes'},{ru:'Все хромосомы',kz:'Барлық хромосомалар',en:'All chromosomes'},{ru:'Двойной набор',kz:'Екі есе жиынты',en:'Double set'},{ru:'Вообще нет',kz:'Мөлік жоқ',en:'None'}], ans:0, exp:{ru:'Гаплоидная', kz:'Гаплоидтық', en:'Haploid'} },
+    { q:{ru:'Сперматозоид это:', kz:'Сперматозоид бұл:', en:'Spermatozoid is:'}, opts:[{ru:'Клетка Сертоли',kz:'Сертоли клеткасы',en:'Sertoli cell'},{ru:'Мужская половая клетка',kz:'Ер жыны клеткасы',en:'Male gamete'},{ru:'Нервная клетка',kz:'Жүйке клеткасы',en:'Nerve cell'},{ru:'Кровяная клетка',kz:'Қан клеткасы',en:'Blood cell'}], ans:1, exp:{ru:'Мобильная половая клетка', kz:'Ынамдала жыны клеткасы', en:'Mobile gamete'} },
+    { q:{ru:'Человеческое ДНК:', kz:'Адамға ДНҚ:', en:'Human DNA:'}, opts:[{ru:'3 миллиарда пар оснований',kz:'3 миллиард негіз жұбы',en:'3 billion base pairs'},{ru:'1 миллиард пар оснований',kz:'1 миллиард негіз жұбы',en:'1 billion base pairs'},{ru:'10 миллиардов пар оснований',kz:'10 миллиард негіз жұбы',en:'10 billion base pairs'},{ru:'0.5 миллиарда пар оснований',kz:'0.5 миллиард негіз жұбы',en:'0.5 billion base pairs'}], ans:0, exp:{ru:'Огромное количество', kz:'Өте көп', en:'Huge amount'} },
+    { q:{ru:'Растение питается через:', kz:'Өсімдік тамақтанады:', en:'Plant feeds through:'}, opts:[{ru:'Рот',kz:'Ауыз',en:'Mouth'},{ru:'Корни',kz:'Тамырлар',en:'Roots'},{ru:'Листья',kz:'Жапырақтар',en:'Leaves'},{ru:'Оба б и в',kz:'Екеуі де',en:'Both c and d'}], ans:3, exp:{ru:'Двойное питание', kz:'Екі еселі тамақтану', en:'Double feeding'} }
+  ],
+  chemistry: [
+    { q:{ru:'Атомный номер углерода:', kz:'Көміртектің атомдық нөмірі:', en:'Carbon atomic number:'}, opts:[{ru:'4',kz:'4',en:'4'},{ru:'6',kz:'6',en:'6'},{ru:'8',kz:'8',en:'8'},{ru:'12',kz:'12',en:'12'}], ans:1, exp:{ru:'C', kz:'C', en:'C'} },
+    { q:{ru:'Формула воды:', kz:'Сутің формуласы:', en:'Water formula:'}, opts:[{ru:'H₂O₂',kz:'H₂O₂',en:'H₂O₂'},{ru:'HO',kz:'HO',en:'HO'},{ru:'H₂O',kz:'H₂O',en:'H₂O'},{ru:'H₃O',kz:'H₃O',en:'H₃O'}], ans:2, exp:{ru:'Вода', kz:'Су', en:'Water'} },
+    { q:{ru:'Поваренная соль:', kz:'Ас тұзы:', en:'Table salt:'}, opts:[{ru:'NaCl',kz:'NaCl',en:'NaCl'},{ru:'KCl',kz:'KCl',en:'KCl'},{ru:'CaCl₂',kz:'CaCl₂',en:'CaCl₂'},{ru:'Na₂CO₃',kz:'Na₂CO₃',en:'Na₂CO₃'}], ans:0, exp:{ru:'Хлорид натрия', kz:'Натрий хлориді', en:'Sodium chloride'} },
+    { q:{ru:'При фотосинтезе выделяется:', kz:'Фотосинтезде өндіріледі:', en:'Photosynthesis releases:'}, opts:[{ru:'Кислород',kz:'Оттегі',en:'Oxygen'},{ru:'Углекислый газ',kz:'Көмірқышқыл газы',en:'Carbon dioxide'},{ru:'Азот',kz:'Азот',en:'Nitrogen'},{ru:'Водород',kz:'Сутегі',en:'Hydrogen'}], ans:0, exp:{ru:'O₂', kz:'O₂', en:'O₂'} },
+    { q:{ru:'Кислоты окрашивают лакмус:', kz:'Қышқылдар лакмусын:', en:'Acids turn litmus:'}, opts:[{ru:'Синий',kz:'Көк',en:'Blue'},{ru:'Фиолетовый',kz:'Күлгін',en:'Purple'},{ru:'Красный',kz:'Қызыл',en:'Red'},{ru:'Желтый',kz:'Сары',en:'Yellow'}], ans:2, exp:{ru:'В красный', kz:'Қызылға', en:'To red'} },
+    { q:{ru:'Самый распространенный элемент:', kz:'Ең таралған элемент:', en:'Most abundant element:'}, opts:[{ru:'Кремний',kz:'Кремний',en:'Silicon'},{ru:'Алюминий',kz:'Алюминий',en:'Aluminum'},{ru:'Железо',kz:'Темір',en:'Iron'},{ru:'Кислород',kz:'Оттегі',en:'Oxygen'}], ans:3, exp:{ru:'49%', kz:'49%', en:'49%'} },
+    { q:{ru:'Серная кислота:', kz:'Күкірт қышқылы:', en:'Sulfuric acid:'}, opts:[{ru:'H₂SO₃',kz:'H₂SO₃',en:'H₂SO₃'},{ru:'H₂SO₄',kz:'H₂SO₄',en:'H₂SO₄'},{ru:'HNO₃',kz:'HNO₃',en:'HNO₃'},{ru:'HCl',kz:'HCl',en:'HCl'}], ans:1, exp:{ru:'Сильная кислота', kz:'Күшті қышқыл', en:'Strong acid'} },
+    { q:{ru:'Молярная масса CO₂:', kz:'CO₂ молярлық массасы:', en:'Molar mass of CO₂:'}, opts:[{ru:'28',kz:'28',en:'28'},{ru:'32',kz:'32',en:'32'},{ru:'44',kz:'44',en:'44'},{ru:'60',kz:'60',en:'60'}], ans:2, exp:{ru:'12+32=44', kz:'12+32=44', en:'12+32=44'} },
+    { q:{ru:'Валентность кислорода:', kz:'Оттегінің валентості:', en:'Oxygen valence:'}, opts:[{ru:'+2',kz:'+2',en:'+2'},{ru:'-2',kz:'-2',en:'-2'},{ru:'+3',kz:'+3',en:'+3'},{ru:'+4',kz:'+4',en:'+4'}], ans:1, exp:{ru:'-2', kz:'-2', en:'-2'} },
+    { q:{ru:'pH нейтрального раствора:', kz:'Бейтап ерітіндінің pH:', en:'pH of neutral solution:'}, opts:[{ru:'5',kz:'5',en:'5'},{ru:'7',kz:'7',en:'7'},{ru:'9',kz:'9',en:'9'},{ru:'14',kz:'14',en:'14'}], ans:1, exp:{ru:'pH = 7', kz:'pH = 7', en:'pH = 7'} },
+    { q:{ru:'Электроны в атоме Fe:', kz:'Fe атомында электрондар:', en:'Electrons in Fe atom:'}, opts:[{ru:'13',kz:'13',en:'13'},{ru:'23',kz:'23',en:'23'},{ru:'26',kz:'26',en:'26'},{ru:'52',kz:'52',en:'52'}], ans:2, exp:{ru:'Атомный номер', kz:'Атомдық номер', en:'Atomic number'} },
+    { q:{ru:'Реакция горения:', kz:'Жану реакциясы:', en:'Combustion reaction:'}, opts:[{ru:'A + B → AB',kz:'A + B → AB',en:'A + B → AB'},{ru:'AB + CD → AC + BD',kz:'AB + CD → AC + BD',en:'AB + CD → AC + BD'},{ru:'C + O₂ → CO₂',kz:'C + O₂ → CO₂',en:'C + O₂ → CO₂'},{ru:'AB → A + B',kz:'AB → A + B',en:'AB → A + B'}], ans:2, exp:{ru:'Окисления', kz:'Оксидациялау', en:'Oxidation'} },
+    { q:{ru:'Щелочи окрашивают лакмус:', kz:'Негіздер лакмусын:', en:'Bases turn litmus:'}, opts:[{ru:'Красный',kz:'Қызыл',en:'Red'},{ru:'Синий',kz:'Көк',en:'Blue'},{ru:'Желтый',kz:'Сары',en:'Yellow'},{ru:'Зеленый',kz:'Жасыл',en:'Green'}], ans:1, exp:{ru:'В синий', kz:'Көкке', en:'To blue'} },
+    { q:{ru:'Степень окисления N в HNO₃:', kz:'HNO₃-та N-тің оксидациясы:', en:'Oxidation state of N in HNO₃:'}, opts:[{ru:'+2',kz:'+2',en:'+2'},{ru:'+4',kz:'+4',en:'+4'},{ru:'+5',kz:'+5',en:'+5'},{ru:'-3',kz:'-3',en:'-3'}], ans:2, exp:{ru:'+5', kz:'+5', en:'+5'} },
+    { q:{ru:'Тип связи в NaCl:', kz:'NaCl-та байланыс түрі:', en:'Bond type in NaCl:'}, opts:[{ru:'Ковалентная',kz:'Ковалентті',en:'Covalent'},{ru:'Ионная',kz:'Ионды',en:'Ionic'},{ru:'Металлическая',kz:'Металдық',en:'Metallic'},{ru:'Водородная',kz:'Сутегі',en:'Hydrogen'}], ans:1, exp:{ru:'Соль', kz:'Тұз', en:'Salt'} },
+    { q:{ru:'Продукт C + O₂:', kz:'C + O₂ өнімі:', en:'Product of C + O₂:'}, opts:[{ru:'CO',kz:'CO',en:'CO'},{ru:'CO₂',kz:'CO₂',en:'CO₂'},{ru:'C₂O',kz:'C₂O',en:'C₂O'},{ru:'C₃O₂',kz:'C₃O₂',en:'C₃O₂'}], ans:1, exp:{ru:'Углекислый газ', kz:'Көмірқышқыл газы', en:'Carbon dioxide'} },
+    { q:{ru:'Плотность воды:', kz:'Суды тығыздығы:', en:'Density of water:'}, opts:[{ru:'0.8 г/см³',kz:'0.8 г/см³',en:'0.8 g/cm³'},{ru:'1.0 г/см³',kz:'1.0 г/см³',en:'1.0 g/cm³'},{ru:'1.5 г/см³',kz:'1.5 г/см³',en:'1.5 g/cm³'},{ru:'2.0 г/см³',kz:'2.0 г/см³',en:'2.0 g/cm³'}], ans:1, exp:{ru:'1000 кг/м³', kz:'1000 кг/м³', en:'1000 kg/m³'} },
+    { q:{ru:'Двухвалентный элемент:', kz:'Екі валентті элемент:', en:'Divalent element:'}, opts:[{ru:'H',kz:'H',en:'H'},{ru:'O',kz:'O',en:'O'},{ru:'N',kz:'N',en:'N'},{ru:'C',kz:'C',en:'C'}], ans:1, exp:{ru:'O', kz:'O', en:'O'} },
+    { q:{ru:'Аллотропы углерода:', kz:'Көміртектің аллотропты:', en:'Carbon allotropes:'}, opts:[{ru:'Только графит',kz:'Тек графит',en:'Only graphite'},{ru:'Только алмаз',kz:'Тек алмаз',en:'Only diamond'},{ru:'Графит, алмаз, уголь',kz:'Графит, алмаз, көміс',en:'Graphite, diamond, coal'},{ru:'Только уголь',kz:'Тек көміс',en:'Only coal'}], ans:2, exp:{ru:'Разные формы', kz:'Түрлі түрлері', en:'Different forms'} },
+    { q:{ru:'Закон сохранения массы:', kz:'Массаны сақтау заңы:', en:'Law of mass conservation:'}, opts:[{ru:'E = mc²',kz:'E = mc²',en:'E = mc²'},{ru:'Масса не создается',kz:'Масса құрылмайды',en:'Mass not created'},{ru:'Масса бесконечна',kz:'Масса шексіз',en:'Mass infinite'},{ru:'Масса случайна',kz:'Масса қалай болса',en:'Mass random'}], ans:1, exp:{ru:'Лавуаъе', kz:'Лавуаъе', en:'Lavoisier'} },
+    { q:{ru:'Атом водорода содержит:', kz:'Сутегі атомында:', en:'Hydrogen atom contains:'}, opts:[{ru:'1 протон',kz:'1 протон',en:'1 proton'},{ru:'2 нейтрона',kz:'2 нейтрон',en:'2 neutrons'},{ru:'1 электрон',kz:'1 электрон',en:'1 electron'},{ru:'Все выше',kz:'Барлығы',en:'All above'}], ans:0, exp:{ru:'Самый простой', kz:'Ең қарапайым', en:'Simplest'} }
+  ],
+  physics: [
+    { q:{ru:'Скорость света:', kz:'Жарық жылдамдығы:', en:'Speed of light:'}, opts:[{ru:'3×10⁷ м/s',kz:'3×10⁷ м/s',en:'3×10⁷ m/s'},{ru:'3×10⁸ м/s',kz:'3×10⁸ м/s',en:'3×10⁸ m/s'},{ru:'3×10⁹ м/s',kz:'3×10⁹ м/s',en:'3×10⁹ m/s'},{ru:'3×10¹⁰ м/s',kz:'3×10¹⁰ м/s',en:'3×10¹⁰ m/s'}], ans:1, exp:{ru:'c', kz:'c', en:'c'} },
+    { q:{ru:'Второй закон Ньютона:', kz:'Ньютонның екінші заңы:', en:'Newton second law:'}, opts:[{ru:'F = ma',kz:'F = ma',en:'F = ma'},{ru:'F = mv',kz:'F = mv',en:'F = mv'},{ru:'F = m/a',kz:'F = m/a',en:'F = m/a'},{ru:'F = m²a',kz:'F = m²a',en:'F = m²a'}], ans:0, exp:{ru:'Сила = масса × ускорение', kz:'Күш = масса × үдеу', en:'Force = mass × acceleration'} },
+    { q:{ru:'Давление =:', kz:'Қысым =:', en:'Pressure ='}, opts:[{ru:'F/m',kz:'F/m',en:'F/m'},{ru:'F/A',kz:'F/A',en:'F/A'},{ru:'F·A',kz:'F·A',en:'F·A'},{ru:'m/V',kz:'m/V',en:'m/V'}], ans:1, exp:{ru:'Сила на площадь', kz:'Күш / аумақ', en:'Force / area'} },
+    { q:{ru:'Работа =:', kz:'Жұмыс =:', en:'Work ='}, opts:[{ru:'F/d',kz:'F/d',en:'F/d'},{ru:'F·d',kz:'F·d',en:'F·d'},{ru:'m·v',kz:'m·v',en:'m·v'},{ru:'m·g',kz:'m·g',en:'m·g'}], ans:1, exp:{ru:'Сила × расстояние', kz:'Күш × қашықтық', en:'Force × distance'} },
+    { q:{ru:'Кинетическая энергия:', kz:'Кинетикалық энергия:', en:'Kinetic energy:'}, opts:[{ru:'mgh',kz:'mgh',en:'mgh'},{ru:'0.5mv²',kz:'0.5mv²',en:'0.5mv²'},{ru:'kx²',kz:'kx²',en:'kx²'},{ru:'qEd',kz:'qEd',en:'qEd'}], ans:1, exp:{ru:'Энергия движения', kz:'Қозғалыс энергиясы', en:'Energy of motion'} },
+    { q:{ru:'Потенциальная энергия:', kz:'Потенциалды энергия:', en:'Potential energy:'}, opts:[{ru:'0.5mv²',kz:'0.5mv²',en:'0.5mv²'},{ru:'mgh',kz:'mgh',en:'mgh'},{ru:'qU',kz:'qU',en:'qU'},{ru:'I²R',kz:'I²R',en:'I²R'}], ans:1, exp:{ru:'Энергия положения', kz:'Орналасу энергиясы', en:'Energy of position'} },
+    { q:{ru:'Закон Ома:', kz:'Ом заңы:', en:'Ohm law:'}, opts:[{ru:'U = I·R',kz:'U = I·R',en:'U = I·R'},{ru:'U = I/R',kz:'U = I/R',en:'U = I/R'},{ru:'U = R/I',kz:'U = R/I',en:'U = R/I'},{ru:'U = I²R',kz:'U = I²R',en:'U = I²R'}], ans:0, exp:{ru:'Напряжение = ток × сопротивление', kz:'Кернеу = ток × қарсылық', en:'Voltage = current × resistance'} },
+    { q:{ru:'Сопротивление параллельной цепи:', kz:'Параллель схемасындағы қарсылық:', en:'Parallel circuit resistance:'}, opts:[{ru:'R₁ + R₂',kz:'R₁ + R₂',en:'R₁ + R₂'},{ru:'R₁ · R₂ / (R₁ + R₂)',kz:'R₁ · R₂ / (R₁ + R₂)',en:'R₁ · R₂ / (R₁ + R₂)'},{ru:'1/R₁ + 1/R₂',kz:'1/R₁ + 1/R₂',en:'1/R₁ + 1/R₂'},{ru:'(R₁ + R₂)/2',kz:'(R₁ + R₂)/2',en:'(R₁ + R₂)/2'}], ans:1, exp:{ru:'Обратная сумма', kz:'Кері қосындысы', en:'Reciprocal sum'} },
+    { q:{ru:'Частота волны:', kz:'Толқын жиілігі:', en:'Wave frequency:'}, opts:[{ru:'λ·T',kz:'λ·T',en:'λ·T'},{ru:'v/λ',kz:'v/λ',en:'v/λ'},{ru:'v·λ',kz:'v·λ',en:'v·λ'},{ru:'λ/v',kz:'λ/v',en:'λ/v'}], ans:1, exp:{ru:'f = v/λ', kz:'f = v/λ', en:'f = v/λ'} },
+    { q:{ru:'Импульс:', kz:'Импульс:', en:'Momentum:'}, opts:[{ru:'F/t',kz:'F/t',en:'F/t'},{ru:'m·v',kz:'m·v',en:'m·v'},{ru:'p·V',kz:'p·V',en:'p·V'},{ru:'m/v',kz:'m/v',en:'m/v'}], ans:1, exp:{ru:'Количество движения', kz:'Қозғалыс мөлігі', en:'Quantity of motion'} },
+    { q:{ru:'Единица международной системы:', kz:'Халықаралық жүйесінің бірлігі:', en:'SI unit:'}, opts:[{ru:'Фут',kz:'Footus',en:'Foot'},{ru:'Метр',kz:'Метр',en:'Meter'},{ru:'Дюйм',kz:'Дюйм',en:'Inch'},{ru:'Мургақ',kz:'Мургақ',en:'Cubit'}], ans:1, exp:{ru:'m', kz:'м', en:'m'} },
+    { q:{ru:'Температура в Кельвинах:', kz:'Температура Кельвинде:', en:'Temperature in Kelvin:'}, opts:[{ru:'T = t + 273',kz:'T = t + 273',en:'T = t + 273'},{ru:'T = t + 0',kz:'T = t + 0',en:'T = t + 0'},{ru:'T = t · 273',kz:'T = t · 273',en:'T = t · 273'},{ru:'T = 273 - t',kz:'T = 273 - t',en:'T = 273 - t'}], ans:0, exp:{ru:'Абсолютная температура', kz:'Абсолютты температура', en:'Absolute temperature'} },
+    { q:{ru:'Сила притяжения:', kz:'Тартылыс күші:', en:'Gravitational force:'}, opts:[{ru:'F = ma',kz:'F = ma',en:'F = ma'},{ru:'F = qE',kz:'F = qE',en:'F = qE'},{ru:'F = GMm/r²',kz:'F = GMm/r²',en:'F = GMm/r²'},{ru:'F = kx',kz:'F = kx',en:'F = kx'}], ans:2, exp:{ru:'Закон Ньютона', kz:'Ньютон заңы', en:'Newton law'} },
+    { q:{ru:'Заряд электрона:', kz:'Электрондың заряды:', en:'Electron charge:'}, opts:[{ru:'+e',kz:'+e',en:'+e'},{ru:'-e',kz:'-e',en:'-e'},{ru:'0',kz:'0',en:'0'},{ru:'+2e',kz:'+2e',en:'+2e'}], ans:1, exp:{ru:'Отрицательный', kz:'Теріс', en:'Negative'} },
+    { q:{ru:'Закон Кулона:', kz:'Кулон заңы:', en:'Coulomb law:'}, opts:[{ru:'F = Kq₁q₂/r',kz:'F = Kq₁q₂/r',en:'F = Kq₁q₂/r'},{ru:'F = Kq₁q₂/r²',kz:'F = Kq₁q₂/r²',en:'F = Kq₁q₂/r²'},{ru:'F = Kq₁q₂·r²',kz:'F = Kq₁q₂·r²',en:'F = Kq₁q₂·r²'},{ru:'F = q₁q₂/K·r',kz:'F = q₁q₂/K·r',en:'F = q₁q₂/K·r'}], ans:1, exp:{ru:'Обратный квадрат', kz:'Кері квадраты', en:'Inverse square'} },
+    { q:{ru:'Электрическое поле:', kz:'Электрлік өріс:', en:'Electric field:'}, opts:[{ru:'Видимая сила',kz:'Көрінетін күш',en:'Visible force'},{ru:'Пространство с силой',kz:'Күшті кеңістік',en:'Force field space'},{ru:'Материальное вещество',kz:'Материалдық зат',en:'Material substance'},{ru:'Только частица',kz:'Тек бөлшек',en:'Only particle'}], ans:1, exp:{ru:'Неполное', kz:'Аяқталмаған', en:'Incomplete'} }
+  ],
+  geography: [
+    { q:{ru:'Столица Казахстана:', kz:'Қазақстанның астанасы:', en:'Capital of Kazakhstan:'}, opts:[{ru:'Алматы',kz:'Алматы',en:'Almaty'},{ru:'Астана',kz:'Астана',en:'Astana'},{ru:'Карағанды',kz:'Қарағанды',en:'Karaganda'},{ru:'Атырау',kz:'Атырау',en:'Atyrau'}], ans:1, exp:{ru:'1997 г.', kz:'1997 ж.', en:'1997'} },
+    { q:{ru:'Самая высокая гора:', kz:'Ең биік тау:', en:'Highest mountain:'}, opts:[{ru:'Федченко',kz:'Федченко',en:'Fedchenko'},{ru:'Хан-Тенгри',kz:'Хан-Теңгрі',en:'Khan-Tengri'},{ru:'Турайгыр',kz:'Түрайғыр',en:'Turayghyr'},{ru:'Саур',kz:'Сауыр',en:'Saur'}], ans:1, exp:{ru:'3696 м', kz:'3696 м', en:'3696 m'} },
+    { q:{ru:'Главная река:', kz:'Негізгі өзен:', en:'Main river:'}, opts:[{ru:'Иртыш',kz:'Іртіш',en:'Irtysh'},{ru:'Сыр-Дарья',kz:'Сыр-Дария',en:'Syr-Darya'},{ru:'Верх Обь',kz:'Өбі',en:'Ob'},{ru:'Балхаш',kz:'Балқаш',en:'Balkhash'}], ans:0, exp:{ru:'4248 км', kz:'4248 км', en:'4248 km'} },
+    { q:{ru:'Каспийское море:', kz:'Каспий теңізі:', en:'Caspian Sea:'}, opts:[{ru:'Озеро',kz:'Көл',en:'Lake'},{ru:'Море',kz:'Теңіз',en:'Sea'},{ru:'Залив',kz:'Ағыны',en:'Bay'},{ru:'Пролив',kz:'Сұрнай',en:'Strait'}], ans:0, exp:{ru:'Самое большое', kz:'Ең ірі', en:'Largest'} },
+    { q:{ru:'Пустыня Казахстана:', kz:'Қазақстан шөлі:', en:'Kazakhstan desert:'}, opts:[{ru:'Сахара',kz:'Сахара',en:'Sahara'},{ru:'Гоби',kz:'Гоби',en:'Gobi'},{ru:'Кызыл-Кум',kz:'Қызылқұм',en:'Kyzyl-Kum'},{ru:'Атакама',kz:'Атакама',en:'Atacama'}], ans:2, exp:{ru:'Юг и центр', kz:'Оңтүстік және орта', en:'South and center'} },
+    { q:{ru:'Области Казахстана:', kz:'Қазақстан облыстары:', en:'Kazakhstan regions:'}, opts:[{ru:'10',kz:'10',en:'10'},{ru:'14',kz:'14',en:'14'},{ru:'16',kz:'16',en:'16'},{ru:'18',kz:'18',en:'18'}], ans:2, exp:{ru:'Плюс города', kz:'Плюс қалалар', en:'Plus cities'} },
+    { q:{ru:'Самое большое озеро мира:', kz:'Әлемнің ең ірі көлі:', en:'Worlds largest lake:'}, opts:[{ru:'Аральское',kz:'Арал',en:'Aral'},{ru:'Балхаш',kz:'Балқаш',en:'Balkhash'},{ru:'Каспийское',kz:'Каспий',en:'Caspian'},{ru:'Байкал',kz:'Байкал',en:'Baikal'}], ans:2, exp:{ru:'371000 км²', kz:'371000 км²', en:'371000 km²'} },
+    { q:{ru:'Климат Казахстана:', kz:'Қазақстан климаты:', en:'Kazakhstan climate:'}, opts:[{ru:'Тропический',kz:'Тропиялық',en:'Tropical'},{ru:'Арктический',kz:'Арктикалық',en:'Arctic'},{ru:'Континентальный',kz:'Континенттік',en:'Continental'},{ru:'Субтропический',kz:'Субтропиялық',en:'Subtropical'}], ans:2, exp:{ru:'Большие амплитуды', kz:'Үлкен амплитудалар', en:'Large amplitudes'} },
+    { q:{ru:'Население Казахстана:', kz:'Қазақстан халқы:', en:'Kazakhstan population:'}, opts:[{ru:'15 млн',kz:'15 млн',en:'15 million'},{ru:'19 млн',kz:'19 млн',en:'19 million'},{ru:'25 млн',kz:'25 млн',en:'25 million'},{ru:'30 млн',kz:'30 млн',en:'30 million'}], ans:1, exp:{ru:'~19 млн', kz:'~19 млн', en:'~19 million'} }
+  ],
+  kazakh: [
+    { q:{ru:'Официальный язык Казахстана:', kz:'Қазақстанның ресми тілі:', en:'Official Language:'}, opts:[{ru:'Русский',kz:'Орыс',en:'Russian'},{ru:'Казахский',kz:'Қазақ',en:'Kazakh'},{ru:'Английский',kz:'Ағылшын',en:'English'},{ru:'Манджурский',kz:'Маньчжур',en:'Manchu'}], ans:1, exp:{ru:'Государственный язык', kz:'Мемлекеттік тіл', en:'State language'} },
+    { q:{ru:'Буквы казахского алфавита:', kz:'Қазақ әліпбесінің әрептері:', en:'Kazakh alphabet letters:'}, opts:[{ru:'42',kz:'42',en:'42'},{ru:'43',kz:'43',en:'43'},{ru:'44',kz:'44',en:'44'},{ru:'45',kz:'45',en:'45'}], ans:2, exp:{ru:'На латинице', kz:'Латынша', en:'Latin script'} },
+    { q:{ru:'Произношение "Ғ" (qolf):', kz:'"Ғ" дыбысы:', en:'"Ғ" sound:'}, opts:[{ru:'Мягкий звук',kz:'Жұмсақ дыбыс',en:'Soft sound'},{ru:'Глубокий звук',kz:'Терең дыбыс',en:'Deep sound'},{ru:'Резкий звук',kz:'Өткір дыбыс',en:'Sharp sound'},{ru:'Паузация',kz:'Тоқтау',en:'Stop'}], ans:1, exp:{ru:'Харакалық дыбыс', kz:'Харакалық дыбыс', en:'Guttural sound'} },
+    { q:{ru:'Казахский язык входит в:', kz:'Қазақ тілі жатады:', en:'Kazakh belongs to:'}, opts:[{ru:'Альтайская семья',kz:'Алтай отбасы',en:'Altaic family'},{ru:'Индоевропейская',kz:'Індоевропа',en:'Indo-European'},{ru:'Сино-тибетская',kz:'Сино-тибеттік',en:'Sino-Tibetan'},{ru:'Австралийская',kz:'Австралиялық',en:'Australian'}], ans:0, exp:{ru:'Түркский язык', kz:'Түркі тілі', en:'Turkic language'} },
+    { q:{ru:'Степень согласия в казахском:', kz:'Қазақта келісім дәрежесі:', en:'Agreement degree in Kazakh:'}, opts:[{ru:'Нет',kz:'Жоқ',en:'No'},{ru:'Частичная',kz:'Ішінара',en:'Partial'},{ru:'Полная',kz:'Толық',en:'Full'},{ru:'Не указана',kz:'Көрсетілген жоқ',en:'Not indicated'}], ans:2, exp:{ru:'Гармония гласных', kz:'Дауысты үйлесімі', en:'Vowel harmony'} }
+  ],
+  literature: [
+    { q:{ru:'Автор "Мертвых душ":', kz:'"Өлі жандарының" авторы:', en:'Author of "Dead Souls":'}, opts:[{ru:'Достоевский',kz:'Достоевский',en:'Dostoevsky'},{ru:'Гоголь',kz:'Гоголь',en:'Gogol'},{ru:'Толстой',kz:'Толстой',en:'Tolstoy'},{ru:'Пушкин',kz:'Пушкин',en:'Pushkin'}], ans:1, exp:{ru:'1842 г.', kz:'1842 ж.', en:'1842'} },
+    { q:{ru:'"Война и мир" написана:', kz:'"Война және бейбітшілік" жазылған:', en:'"War and Peace" written:'}, opts:[{ru:'1863-1865',kz:'1863-1865',en:'1863-1865'},{ru:'1869-1872',kz:'1869-1872',en:'1869-1872'},{ru:'1878-1880',kz:'1878-1880',en:'1878-1880'},{ru:'1895-1898',kz:'1895-1898',en:'1895-1898'}], ans:1, exp:{ru:'Толстой', kz:'Толстой', en:'Tolstoy'} },
+    { q:{ru:'Герой "Преступления и наказания":', kz:'"Қылмыс және қайта оралу":', en:'Hero of "Crime and Punishment":'}, opts:[{ru:'Верховенский',kz:'Верховенский',en:'Verkhovensky'},{ru:'Раскольников',kz:'Раскольников',en:'Raskolnikov'},{ru:'Иван Карамазов',kz:'Иван Карамазов',en:'Ivan Karamazov'},{ru:'Рогожин',kz:'Рогожин',en:'Rogozhin'}], ans:1, exp:{ru:'Родион', kz:'Родион', en:'Rodion'} },
+    { q:{ru:'Жанр "Евгения Онегина":', kz:'"Евгений Онегін" жанры:', en:'Genre of "Eugene Onegin":'}, opts:[{ru:'Роман',kz:'Роман',en:'Novel'},{ru:'Новелла',kz:'Новелла',en:'Novella'},{ru:'Поэма',kz:'Поэма',en:'Poem'},{ru:'Рассказ',kz:'Оқиға',en:'Story'}], ans:2, exp:{ru:'Стихотворный', kz:'Өлеңді', en:'Verse'} },
+    { q:{ru:'Автор "Дяди Вани":', kz:'"Ота Ваня" авторы:', en:'Author of "Uncle Vanya":'}, opts:[{ru:'Турин',kz:'Түрін',en:'Turin'},{ru:'Чехов',kz:'Чехов',en:'Chekhov'},{ru:'Гоголь',kz:'Гоголь',en:'Gogol'},{ru:'Лермонтов',kz:'Лермонтов',en:'Lermontov'}], ans:1, exp:{ru:'1897 г.', kz:'1897 ж.', en:'1897'} }
+  ]
+};
+
+
+// =================== STATE ===================
+let currentLang = 'ru';
+let testQuestions = [];
+let currentQIndex = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let skipCount = 0;
+let answered = false;
+let userAnswers = [];
+let timeLeft = 0;
+let testTimer = null;
+let testHistory = JSON.parse(localStorage.getItem('testHistory') || '[]');
+
+// SUBJECTS
+const SUBJECTS = [
+  { id:'math', emoji:'📐', name:{ru:'Математика', kz:'Математика', en:'Mathematics'} },
+  { id:'history', emoji:'📜', name:{ru:'История Казахстана', kz:'Қазақстан тарихы', en:'Kazakhstan History'} },
+  { id:'biology', emoji:'🧬', name:{ru:'Биология', kz:'Биология', en:'Biology'} },
+  { id:'chemistry', emoji:'⚗️', name:{ru:'Химия', kz:'Химия', en:'Chemistry'} },
+  { id:'physics', emoji:'⚛️', name:{ru:'Физика', kz:'Физика', en:'Physics'} },
+  { id:'geography', emoji:'🌍', name:{ru:'География', kz:'География', en:'Geography'} },
+  { id:'kazakh', emoji:'🇰🇿', name:{ru:'Казахский язык', kz:'Қазақ тілі', en:'Kazakh Language'} },
+  { id:'literature', emoji:'📚', name:{ru:'Литература', kz:'Әдебиет', en:'Literature'} }
+];
+
+let selectedSubjects = [];
+
+// =================== ФУНКЦИИ HEADER ===================
+function toggleMobileMenu() {
+  document.body.classList.toggle('menu-open');
+}
+
+function closeMobileMenu() {
+  document.body.classList.remove('menu-open');
+}
+
+function toggleLangMenu() {
+  document.body.classList.toggle('lang-open');
+}
+
+function closeLangMenu() {
+  document.body.classList.remove('lang-open');
+}
+
+function updateLangDropdownUI() {
+  const map = { kz: 'ҚАЗ', ru: 'РУС', en: 'ENG' };
+  const current = document.querySelector('.lang-current');
+  if (current) current.textContent = map[currentLang] || 'РУС';
+  document.querySelectorAll('.lang-option').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === currentLang);
+  });
+}
+
+// =================== LANG ===================
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['kz','ru','en'][i] === lang);
+  });
+  applyTranslations();
+  renderSubjectSelector();
+  updateLangDropdownUI();
+  closeLangMenu();
+  // If test is active, re-render the current question
+  if (document.getElementById('test-active').style.display === 'block') {
+    renderQuestion();
+  }
+}
+
+function applyTranslations() {
+  const t = I18N[currentLang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.textContent = t[key];
+  });
+}
+
+// =================== SUBJECT SELECTOR ===================
+function renderSubjectSelector() {
+  const container = document.getElementById('subject-selector');
+  if (!container) return;
+  container.innerHTML = SUBJECTS.map(s => `
+    <div class="subject-item" onclick="toggleSubject('${s.id}')" data-subject="${s.id}">
+      <span class="subject-item-emoji">${s.emoji}</span>
+      <span class="subject-item-name">${s.name[currentLang]}</span>
+      <span class="subject-item-count">${(QUESTIONS_DB[s.id]||[]).length}</span>
+    </div>
+  `).join('');
+}
+
+function toggleSubject(id) {
+  const el = document.querySelector(`.subject-item[data-subject="${id}"]`);
+  if (selectedSubjects.includes(id)) {
+    selectedSubjects = selectedSubjects.filter(x => x !== id);
+    if (el) el.classList.remove('active');
+  } else {
+    selectedSubjects.push(id);
+    if (el) el.classList.add('active');
+  }
+}
+
+function getSelectedSubjects() {
+  return selectedSubjects;
+}
+
+// =================== TEST STATE PERSISTENCE ===================
+function saveTestState() {
+  const state = {
+    selectedSubjects,
+    testQuestions,
+    currentQIndex,
+    correctCount,
+    wrongCount,
+    skipCount,
+    answered,
+    timeLeft,
+    currentLang,
+    userAnswers,
+    setupVisible: document.getElementById('test-setup').style.display !== 'none',
+    activeVisible: document.getElementById('test-active').style.display === 'block',
+    resultsVisible: document.getElementById('test-results').style.display === 'block'
+  };
+  localStorage.setItem('testState', JSON.stringify(state));
+}
+
+function loadTestState() {
+  const saved = localStorage.getItem('testState');
+  if (!saved) return null;
+  try {
+    return JSON.parse(saved);
+  } catch (e) {
+    console.log('Failed to parse test state');
+    return null;
+  }
+}
+
+function clearTestState() {
+  localStorage.removeItem('testState');
+}
+
+// =================== TEST FUNCTIONS ===================
+function startTest() {
+  const selected = getSelectedSubjects();
+  if (selected.length === 0) { alert(I18N[currentLang].select_subjects || 'Выбери хотя бы один предмет!'); return; }
+  const count = parseInt(document.getElementById('q-count').value);
+  let pool = [];
+  selected.forEach(sid => { const qs = (QUESTIONS_DB[sid]||[]).map(q => ({...q, subject:sid})); pool = pool.concat(qs); });
+  
+  // Если вопросов меньше нужного количества — дополняем с повторением и перемешиванием
+  while (pool.length < count) {
+    let extraPool = [];
+    selected.forEach(sid => { const qs = (QUESTIONS_DB[sid]||[]).map(q => ({...q, subject:sid})); extraPool = extraPool.concat(qs); });
+    pool = pool.concat(extraPool);
+  }
+  
+  pool.sort(() => Math.random()-0.5);
+  testQuestions = pool.slice(0, count);
+  
+  currentQIndex = 0; correctCount = 0; wrongCount = 0; skipCount = 0; answered = false; userAnswers = [];
+  document.getElementById('test-setup').style.display = 'none';
+  document.getElementById('test-active').style.display = 'block';
+  document.getElementById('test-results').style.display = 'none';
+  timeLeft = Math.min(count * 120, 2400);
+  if (testTimer) clearInterval(testTimer);
+  testTimer = setInterval(() => { timeLeft--; updateTimerDisplay(); if (timeLeft <= 0) finishTest(); }, 1000);
+  renderQuestion();
+  saveTestState();
+}
+
+function updateTimerDisplay() { 
+  const timerEl = document.getElementById('test-timer');
+  if (!timerEl) return;
+  const mins = Math.floor(timeLeft/60).toString().padStart(2,'0'); 
+  const secs = (timeLeft%60).toString().padStart(2,'0'); 
+  timerEl.textContent = `${mins}:${secs}`; 
+  timerEl.classList.toggle('warning', timeLeft < 120);
+  saveTestState();
+}
+
+function renderQuestion() {
+  if (currentQIndex >= testQuestions.length) { finishTest(); return; }
+  const q = testQuestions[currentQIndex];
+  const s = SUBJECTS.find(x=>x.id===q.subject);
+  answered = false;
+  document.getElementById('explanation-box').classList.remove('show');
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('skip-btn').style.display = 'inline-flex';
+  document.getElementById('test-counter').textContent = `${I18N[currentLang].question || 'Вопрос'} ${currentQIndex+1} / ${testQuestions.length}`;
+  const pct = (currentQIndex/testQuestions.length*100).toFixed(0);
+  document.getElementById('test-progress').style.width = pct+'%';
+  document.getElementById('q-subject-tag').innerHTML = `${s.emoji} ${s.name[currentLang]}`;
+  document.getElementById('question-text').textContent = q.q[currentLang];
+  const letters = ['A','B','C','D','E'];
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = q.opts.map((opt,i) => `<button class="option-btn" onclick="selectAnswer(this,${i})"><span class="option-letter">${letters[i]}</span>${opt[currentLang]}</button>`).join('');
+}
+
+function selectAnswer(el, idx) {
+  if (answered) return;
+  answered = true;
+  const q = testQuestions[currentQIndex];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((btn,i) => { if (i === q.ans) btn.classList.add('correct'); else if (i === idx) btn.classList.add('wrong'); btn.style.pointerEvents = 'none'; });
+  const isCorrect = idx === q.ans;
+  if (isCorrect) correctCount++; else wrongCount++;
+  userAnswers.push({ subject: q.subject, correct: isCorrect });
+  document.getElementById('explanation-text').textContent = q.exp[currentLang];
+  document.getElementById('explanation-box').classList.add('show');
+  document.getElementById('next-btn').style.display = 'inline-flex';
+  document.getElementById('skip-btn').style.display = 'none';
+  saveTestState();
+}
+
+function skipQuestion() { skipCount++; nextQuestion(); }
+function nextQuestion() { currentQIndex++; if (currentQIndex >= testQuestions.length) finishTest(); else { renderQuestion(); saveTestState(); } }
+
+function finishTest() {
+  if (testTimer) { clearInterval(testTimer); testTimer = null; }
+  const total = testQuestions.length;
+  const pct = total > 0 ? Math.round(correctCount/total*100) : 0;
+  document.getElementById('test-active').style.display = 'none';
+  document.getElementById('test-results').style.display = 'block';
+  document.getElementById('result-score').textContent = correctCount;
+  document.getElementById('result-total').textContent = `из ${total}`;
+  document.getElementById('r-correct').textContent = correctCount;
+  document.getElementById('r-wrong').textContent = wrongCount;
+  document.getElementById('r-skip').textContent = skipCount;
+  const circle = document.getElementById('result-circle');
+  circle.style.setProperty('--pct', pct+'%');
+  let grade, msg;
+  if (pct >= 90) { grade = I18N[currentLang].excellent || '🏆 Отлично!'; msg = I18N[currentLang].great_result || 'Блестящий результат!'; }
+  else if (pct >= 75) { grade = I18N[currentLang].good || '⭐ Хорошо!'; msg = I18N[currentLang].good_prep || 'Отличная подготовка!'; }
+  else if (pct >= 60) { grade = I18N[currentLang].not_bad || '📈 Неплохо'; msg = I18N[currentLang].improve || 'Хороший результат, но есть что улучшить.'; }
+  else if (pct >= 40) { grade = I18N[currentLang].study || '📚 Учись!'; msg = I18N[currentLang].more_practice || 'Нужно больше практики.'; }
+  else { grade = I18N[currentLang].dont_give_up || '💪 Не сдавайся!'; msg = I18N[currentLang].start_basics || 'Начни с основ.'; }
+  document.getElementById('result-grade').textContent = grade;
+  document.getElementById('result-message').textContent = msg;
+  const entry = { date: new Date().toLocaleDateString('ru-RU'), subjects: [...new Set(testQuestions.map(q=>q.subject))], correct: correctCount, total, pct, grade };
+  testHistory.unshift(entry);
+  if (testHistory.length > 20) testHistory = testHistory.slice(0,20);
+  localStorage.setItem('testHistory', JSON.stringify(testHistory));
+  
+  // Сохраняем прогресс пользователя
+  let userProgress = JSON.parse(localStorage.getItem('userProgress') || '{"totalTests":0,"totalScore":0,"averageScore":0,"subjects":{"math":{"correct":0,"wrong":0},"history":{"correct":0,"wrong":0},"biology":{"correct":0,"wrong":0},"chemistry":{"correct":0,"wrong":0},"physics":{"correct":0,"wrong":0},"geography":{"correct":0,"wrong":0},"kazakh":{"correct":0,"wrong":0},"literature":{"correct":0,"wrong":0}}}');
+  userProgress.totalTests++;
+  userProgress.totalScore += correctCount;
+  userProgress.averageScore = Math.round(userProgress.totalScore / userProgress.totalTests);
+  userAnswers.forEach(ans => {
+    if (!userProgress.subjects[ans.subject]) {
+      userProgress.subjects[ans.subject] = {correct: 0, wrong: 0};
+    }
+    if (ans.correct) {
+      userProgress.subjects[ans.subject].correct++;
+    } else {
+      userProgress.subjects[ans.subject].wrong++;
+    }
+  });
+  localStorage.setItem('userProgress', JSON.stringify(userProgress));
+  
+  document.getElementById('test-setup').style.display = 'block';
+  clearTestState();
+}
+
+// =================== INIT ===================
+window.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+  renderSubjectSelector();
+  updateLangDropdownUI();
+  
+  // Попытка восстановить незавершенный тест
+  const savedState = loadTestState();
+  if (savedState && savedState.activeVisible) {
+    // Восстанавливаем глобальные переменные
+    selectedSubjects = savedState.selectedSubjects;
+    testQuestions = savedState.testQuestions;
+    currentQIndex = savedState.currentQIndex;
+    correctCount = savedState.correctCount;
+    wrongCount = savedState.wrongCount;
+    skipCount = savedState.skipCount;
+    answered = savedState.answered;
+    timeLeft = savedState.timeLeft;
+    currentLang = savedState.currentLang;
+    userAnswers = savedState.userAnswers || [];
+    
+    // Показываем активный тест, скрываем setup
+    document.getElementById('test-setup').style.display = 'none';
+    document.getElementById('test-active').style.display = 'block';
+    document.getElementById('test-results').style.display = 'none';
+    
+    // Восстанавливаем таймер
+    if (testTimer) clearInterval(testTimer);
+    testTimer = setInterval(() => { timeLeft--; updateTimerDisplay(); if (timeLeft <= 0) finishTest(); }, 1000);
+    
+    // Восстанавливаем вопрос и UI
+    renderQuestion();
+    updateTimerDisplay();
+    
+    // Если пользователь уже ответил на текущий вопрос - показываем объяснение
+    if (answered) {
+      const q = testQuestions[currentQIndex];
+      const btns = document.querySelectorAll('.option-btn');
+      if (btns.length > 0) {
+        btns.forEach((btn, i) => { 
+          btn.style.pointerEvents = 'none'; 
+          if (i === q.ans) btn.classList.add('correct');
+        });
+      }
+      document.getElementById('explanation-text').textContent = q.exp[currentLang];
+      document.getElementById('explanation-box').classList.add('show');
+      document.getElementById('next-btn').style.display = 'inline-flex';
+      document.getElementById('skip-btn').style.display = 'none';
+    }
+  }
+  
+  // Закрытие меню при клике вне
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.lang-dropdown')) closeLangMenu();
+  });
+});
+</script>
+</body>
+</html>
